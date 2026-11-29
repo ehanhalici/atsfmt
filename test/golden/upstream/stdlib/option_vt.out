@@ -61,10 +61,7 @@ fun{a:vt0p} option_vt_none( (*void*)):<!wrt> option_vt(a, false)
 
 (* ****** ****** *)
 
-fun{a:vt0p} option_vt_make_opt{b:bool}(b: bool(b), x: &opt(INV(a), b) >> a?):<!wrt> option_vt(
-    a,
-    b
-) // end-of-fun
+fun{a:vt0p} option_vt_make_opt{b:bool}(b: bool(b), x: &opt(INV(a), b) >> a?):<!wrt> option_vt(a, b) // end-of-fun
 
 (* ****** ****** *)
 

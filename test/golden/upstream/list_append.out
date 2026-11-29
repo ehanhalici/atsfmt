@@ -11,11 +11,7 @@ fun{a:t@ype} list_append2{m,n:nat}(xs: list(a, m), ys: list(a, n)): list(a, m+n)
         | list_cons(x, xs1) => let
                 val () = res := list_cons{a}{0}(x, _)
                 val+ list_cons(_, res1) = res
-                val () = loop(
-                    xs1,
-                    ys,
-                    res1
-                ) // of [xs1] and [ys]
+                val () = loop(xs1, ys, res1) // of [xs1] and [ys]
             in
                 fold@(res)
             end

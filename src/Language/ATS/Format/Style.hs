@@ -48,6 +48,7 @@ data Style = Style
     , singleLineInEnd    :: Bool
     , nestedCase         :: NestedCase
     , datatypeOneLine    :: Bool
+    , recordTypeOneLine  :: Bool -- ^ sığan kayıt tipi tek satırda
     , keywordOwnLine     :: Bool
     , whereBraceOwnLine  :: Bool
     , whereIndent        :: Maybe Int -- ^ 'Nothing': 'indentWidth' kadar
@@ -82,6 +83,7 @@ defaultStyle = Style
     , singleLineInEnd = False
     , nestedCase = Block
     , datatypeOneLine = True
+    , recordTypeOneLine = False
     , keywordOwnLine = False
     , whereBraceOwnLine = True
     , whereIndent = Nothing

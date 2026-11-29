@@ -8,9 +8,7 @@ fun ifact2{n:nat} .<>. (n: int(n)):<> [r:int] (FACT(n, r) | int r) = let
             val (pfmul | r1) = imul2(i+1, r)
         in
             loop(FACTind(pf, pfmul) | n, i+1, r1)
-        end else (
-            pf | r
-        ) // end of [if]
+        end else (pf | r) // end of [if]
     // end of [loop]
 in
     loop(FACTbas() | n, 0, 1)

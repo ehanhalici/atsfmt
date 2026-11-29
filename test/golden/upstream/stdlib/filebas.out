@@ -76,20 +76,14 @@ fun{} filename_test_base(name: string, base: string):<> bool
 
 (* ****** ****** *)
 //
-val file_mode_r: file_mode(file_mode_r()) =
-    "mac#%" // = "r"
-val file_mode_rr: file_mode(file_mode_rw()) =
-    "mac#%" // = "r+"
+val file_mode_r: file_mode(file_mode_r()) = "mac#%" // = "r"
+val file_mode_rr: file_mode(file_mode_rw()) = "mac#%" // = "r+"
 //
-val file_mode_w: file_mode(file_mode_w()) =
-    "mac#%" // = "w"
-val file_mode_ww: file_mode(file_mode_rw()) =
-    "mac#%" // = "w+"
+val file_mode_w: file_mode(file_mode_w()) = "mac#%" // = "w"
+val file_mode_ww: file_mode(file_mode_rw()) = "mac#%" // = "w+"
 //
-val file_mode_a: file_mode(file_mode_rw()) =
-    "mac#%" // = "a"
-val file_mode_aa: file_mode(file_mode_rw()) =
-    "mac#%" // = "a+"
+val file_mode_a: file_mode(file_mode_rw()) = "mac#%" // = "a"
+val file_mode_aa: file_mode(file_mode_rw()) = "mac#%" // = "a+"
 
 //
 (* ****** ****** *)

@@ -10,7 +10,10 @@ datatype tree(a:t@ype) = Leaf of () | Node of (tree a, a, tree a)
 
 dataprop FACT(int,int) = | FACTbas(0, 1) | {n:pos}{r:int} FACTind(n, n*r) of FACT(n-1, r)
 
-typedef point = @{x = int, y = int}
+typedef point = @{
+    x = int,
+    y = int
+}
 
 macdef pair(a, b) = @(,(a), ,(b))
 

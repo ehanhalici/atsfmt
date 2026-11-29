@@ -41,8 +41,7 @@
 
 (* ****** ****** *)
 
-vtypedef RD(a:vt0p) =
-    a // for commenting: read-only
+vtypedef RD(a:vt0p) = a // for commenting: read-only
 #define NSH (x) x
 // for commenting: no sharing
 #define SHR (x) x
@@ -280,10 +279,7 @@ fun{a:vt0p} array_copy_from_list_vt{n:int}(
 fun{a:vt0p} array_copy_to_list_vt{n:int}(
     A: &RD(@[INV(a)][n]) >> @[a?!][n],
     n: size_t n
-):<!wrt> list_vt(
-    a,
-    n
-) // endfun
+):<!wrt> list_vt(a, n) // endfun
 
 macdef array2list = array_copy_to_list_vt
 

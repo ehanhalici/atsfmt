@@ -286,9 +286,14 @@ templateDoc st = go Nothing . concatMap termToks
 -- * gruplar
 
 groupDoc :: Style -> Ctx -> Maybe Tok -> Tok -> [Part] -> Maybe Tok -> Doc
-groupDoc st ctx _ o parts close
+groupDoc st ctx _ = groupWith False st ctx
+
+-- | @explode@: sığsa bile her öğe kendi satırında.
+groupWith :: Bool -> Style -> Ctx -> Tok -> [Part] -> Maybe Tok -> Doc
+groupWith explode st ctx o parts close
     | tText o == ".<" = tok st o <> compact <> closing mempty
     | null parts = tok st o <> closing mempty
+    | explode = group (tok st o <> breakParent <> body <> closing softline)
     -- @(pf | )@
     | [Part e (Just s)] <- parts, tText s == "|" =
         group (tok st o <> expr st inner (Just o) e <> gapDoc (not (null e)) <> tok st s <> text " " <> closing mempty)
@@ -341,7 +346,7 @@ groupDoc st ctx _ o parts close
             Leading  -> nest ind (softline <> collect (leadingBody (Just o) Nothing parts))
         -- "fill": öğeler önce tek girintili satırda denenir
         collect
-            | listFill st = group
+            | listFill st && not explode = group
             | otherwise = id
         trailingBody prev = \case
             [] -> mempty
@@ -576,7 +581,7 @@ itemsDoc st top = go (0 :: Int) Nothing
                 continuation = word == "and"
                 -- "and" ve "overload" önceki bildirimin devamıdır; grubu değiştirmez
                 follows = word `elem` ["and", "overload", "symload", "#symload"]
-                kind = if follows then Nothing else declKind e
+                kind = if follows then Nothing else declKind st e
                 between
                     | Just a <- previous, Just b <- kind, a == Standalone || b == Standalone || a /= b = blankGroups st
                     | otherwise = 0
@@ -616,9 +621,9 @@ onFirstTok _ i                       = i
 data DeclKind = Standalone | Signatures | Values | Types | Imports | Operators
     deriving (Eq)
 
-declKind :: Expr -> Maybe DeclKind
-declKind (Let k _ _ _ _ : _) | tText k == "local" = Just Standalone
-declKind (Atom k : rest)
+declKind :: Style -> Expr -> Maybe DeclKind
+declKind _ (Let k _ _ _ _ : _) | tText k == "local" = Just Standalone
+declKind st (Atom k : rest)
     | tKind k == Extern = Just Standalone
     | tText k `elem` ["extern", "static"], (Atom k' : more) <- rest = byKeyword True (tText k') more
     | otherwise = byKeyword False (tText k) rest
@@ -627,11 +632,13 @@ declKind (Atom k : rest)
             | w `elem` functionKeywords, w `notElem` ("and" : implementations), isSignature prefixed after = Just Signatures
             | w `elem` dataKeywords || (w `elem` functionKeywords && w /= "and") = Just Standalone
             | w `elem` ["val", "val+", "val-", "var", "prval", "prvar"] = Just Values
+            | w `elem` sortKeywords, not (recordTypeOneLine st)
+            , (_, Just (_, rhs)) <- splitEquals after, isJust (recordType rhs) = Just Standalone
             | w `elem` sortKeywords || w `elem` ["exception", "tkindef", "typekindef"] = Just Types
             | w `elem` ["staload", "dynload", "#include", "#staload", "#dynload"] = Just Imports
             | w `elem` ["symintr", "macdef", "infixl", "infixr", "infix", "prefix", "postfix", "nonfix"] = Just Operators
             | otherwise = Nothing
-declKind _ = Nothing
+declKind _ _ = Nothing
 
 implementations :: [String]
 implementations = ["implement", "implmnt", "primplement", "primplmnt"]
@@ -657,6 +664,15 @@ dataKeywords, functionKeywords, sortKeywords :: [String]
 dataKeywords = ["datatype", "datavtype", "dataviewtype", "dataprop", "dataview", "datasort"]
 functionKeywords = ["fun", "fn", "fnx", "and", "implement", "implmnt", "primplement", "primplmnt", "praxi", "prfun", "prfn", "castfn"]
 sortKeywords = ["typedef", "vtypedef", "viewtypedef", "absvtype", "absviewtype", "abstype", "absview", "absprop", "abst@ype", "abst0ype", "absvt@ype", "absviewt@ype", "stadef", "propdef", "viewdef", "sortdef", "assume", "absimpl", "stacst"] ++ dataKeywords
+
+-- | Sağ taraf bir kayıt tipiyle bitiyorsa öncesi ve kayıt: @\@{...}@, @\'{...}@ ya da
+-- @$extype_struct "ad" of {...}@.
+recordType :: Expr -> Maybe (Expr, Term)
+recordType rhs = case reverse rhs of
+    (r@(Group o (_:_) _) : before)
+        | tText o `elem` ["@{", "'{"] -> Just (reverse before, r)
+        | tText o == "{", (Atom k : _) <- before, tText k == "of" -> Just (reverse before, r)
+    _ -> Nothing
 
 -- | Üst düzeydeki ilk @=@'den böler.
 splitEquals :: Expr -> (Expr, Maybe (Tok, Expr))
@@ -694,6 +710,11 @@ declDoc st terms = case splitEquals main' of
         ind = indentWidth st
 
         bodyDoc eq rhs
+            -- rustfmt'ın "struct" tanımı gibi: kayıt tipinin alanları alt alta
+            | isSort, not (recordTypeOneLine st), Just (before, Group o parts close) <- recordType rhs =
+                let record = groupWith True st value o parts close
+                    lead = if null before then mempty else text " " <> expr st ctx (Just eq) before
+                in lead <> if null (tLeading o) then text " " <> record else nest ind (hardline <> record)
             | isFunction && not (singleLineFn st) && not (any isBlockTerm (take 1 rhs)) =
                 nest ind (hardline <> expr st value (Just eq) rhs)
             | isSort = group (nest ind (line <> expr st value (Just eq) rhs))

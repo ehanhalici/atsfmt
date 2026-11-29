@@ -2,8 +2,15 @@
 staload "libats/libc/SATS/stdio.sats"
 staload UN = "prelude/SATS/unsafe.sats"
 
-typedef point = @{x = int, y = int}
-typedef size2 = @{w = int, h = int}
+typedef point = @{
+    x = int,
+    y = int
+}
+
+typedef size2 = @{
+    w = int,
+    h = int
+}
 
 datatype color = Red | Green
 

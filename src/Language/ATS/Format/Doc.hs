@@ -83,11 +83,11 @@ leading :: Doc -> Doc
 leading Nil = Nil
 leading d   = Leading d
 
--- | Grubun başındaki yorumlar dışarıda kalır; yoksa her yorumlu bildirim
--- tek satıra sığsa da kırılırdı.
+-- | Grubun başındaki ve sonundaki yorumlar dışarıda kalır; yoksa her yorumlu
+-- bildirim tek satıra sığsa da kırılırdı.
 group :: Doc -> Doc
 group d = case hoist d of
-    (before, rest) -> before <> Group (forced rest) rest
+    (before, rest) -> let (body, comment) = splitTail rest in before <> Group (forced body) body <> comment
     where
         hoist = \case
             Leading a -> (Leading a, Nil)
@@ -104,10 +104,22 @@ ifBreak = IfBreak
 -- satıra sığıyorsa orada; ikisi de değilse ve gövde bir çağrıysa çağrının adı
 -- aynı satırda kalıp argümanlar açılır.
 hang :: Int -> Maybe Int -> Doc -> Doc
-hang = Hang
+hang indent hug d = let (body, comment) = splitTail d in Hang indent hug body <> comment
 
 breakParent :: Doc
 breakParent = BreakParent
+
+-- | Sondaki satır yorumunu ayırır: ifadenin sonundaki yorum onu kırmamalı. Yorum
+-- yazım sırasında yine aynı yerdedir; yalnız kırma kararına katılmaz.
+splitTail :: Doc -> (Doc, Doc)
+splitTail d = case d of
+    Cat a b
+        | isEmpty b -> splitTail a
+        | otherwise -> let (b', c) = splitTail b in (a <> b', c)
+    Nest n a -> let (a', c) = splitTail a in (Nest n a', c)
+    Align a -> let (a', c) = splitTail a in (Align a', c)
+    LineComment _ -> (Nil, d)
+    _ -> (d, Nil)
 
 -- | Bütün kırma noktalarını kaldırır.
 flatten :: Doc -> Doc
@@ -124,10 +136,11 @@ flatten = \case
 
 -- | Tek satırda yazılırsa uzunluk; zorunlu kırma içeriyorsa 'Nothing'.
 flatWidth :: Doc -> Maybe Int
-flatWidth d
+flatWidth whole
     | forced d = Nothing
     | otherwise = Just (count (flatten d))
     where
+        d = fst (splitTail whole)
         count = \case
             Text s -> length s
             Cat a b -> count a + count b

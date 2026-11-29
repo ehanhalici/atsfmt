@@ -342,8 +342,7 @@ overload mpz_mul with mpz_mul3_ulint
 **
 *)
 //
-fun mpz_mul3_2exp(res: &mpz >> _, arg: &mpz, exp: ulint): void =
-    "mac#%" // end-of-function
+fun mpz_mul3_2exp(res: &mpz >> _, arg: &mpz, exp: ulint): void = "mac#%" // end-of-function
 
 //
 symintr mpz_mul_2exp

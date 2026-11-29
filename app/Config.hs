@@ -162,6 +162,9 @@ settings =
     , choice "datatype-style" "Constructors of a `datatype`"
         [("one-line-if-fits", True), ("one-per-line", False)]
         datatypeOneLine (\x s -> s { datatypeOneLine = x })
+    , choice "record-type-style" "Fields of a record type in `typedef`, `vtypedef`, `assume` and the like"
+        [("one-line-if-fits", True), ("one-per-line", False)]
+        recordTypeOneLine (\x s -> s { recordTypeOneLine = x })
     , flag "keyword-on-own-line" "Put `fun` and `implement` on a line of their own"
         keywordOwnLine (\x s -> s { keywordOwnLine = x })
     , flag "where-brace-on-new-line" "Put the `{` of `where` on its own line"

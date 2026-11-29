@@ -15,6 +15,21 @@ code tokens and comments as the input, `atsfmt` reports an error and leaves the
 file alone. The output does not depend on how the input was laid out, except for
 blank lines and for whether a comment sits on its own line.
 
+## Record types
+
+A record type in `typedef`, `vtypedef`, `stadef`, `assume` and the like is written
+one field per line, as `rustfmt` writes a `struct`, and stands apart like a
+`datatype`. Record values and record types in function signatures stay on one line
+when they fit. `record-type-style = "one-line-if-fits"` treats type definitions
+that way too.
+
+```ats
+typedef XI2DevInfo = @{
+    deviceid = int,
+    is_stylus = int
+}
+```
+
 ## Blank lines
 
 Logical blocks are separated by a blank line: functions with a body,

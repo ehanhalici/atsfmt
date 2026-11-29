@@ -8,8 +8,7 @@ fun f(pf: !Ingress (* the proof *), x: int): int =
     case+ x of
     (* zero first *)
     | 0 => 1 (* one *)
-    | _ =>
-        2 // other
+    | _ => 2 // other
 
 #if 0
 this is disabled and need not parse (

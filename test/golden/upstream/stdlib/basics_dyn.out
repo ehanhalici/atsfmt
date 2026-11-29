@@ -68,10 +68,8 @@ datatype TYPE(a:vt@ype) = TYPE(a) of ()
 #define false false_bool
 // shorthand
 //
-val true_bool: bool(true) =
-    "mac#atsbool_true" // = 1
-val false_bool: bool(false) =
-    "mac#atsbool_false" // = 0
+val true_bool: bool(true) = "mac#atsbool_true" // = 1
+val false_bool: bool(false) = "mac#atsbool_false" // = 0
 
 //
 (* ****** ****** *)
@@ -707,18 +705,9 @@ in (* in-of-local *)
 
     (* ****** ****** *)
     //
-    prval file_mode_lte_r_r: file_mode_lte(
-        r(),
-        r()
-    ) // impled in [filebas_prf.dats]
-    prval file_mode_lte_w_w: file_mode_lte(
-        w(),
-        w()
-    ) // impled in [filebas_prf.dats]
-    prval file_mode_lte_rw_rw: file_mode_lte(
-        rw(),
-        rw()
-    ) // impled in [filebas_prf.dats]
+    prval file_mode_lte_r_r: file_mode_lte(r(), r()) // impled in [filebas_prf.dats]
+    prval file_mode_lte_w_w: file_mode_lte(w(), w()) // impled in [filebas_prf.dats]
+    prval file_mode_lte_rw_rw: file_mode_lte(rw(), rw()) // impled in [filebas_prf.dats]
     //
     (* ****** ****** *)
 

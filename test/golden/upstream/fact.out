@@ -23,10 +23,7 @@ fnx fact{n:nat}(n: int(n)): int = let
     // end of [loop]
 
     var res: int with pf = 1
-    val () = loop(
-        pf | n,
-        addr@ res
-    ) // addr@res: the pointer to res
+    val () = loop(pf | n, addr@ res) // addr@res: the pointer to res
 in
     res
 end // end of [fact]

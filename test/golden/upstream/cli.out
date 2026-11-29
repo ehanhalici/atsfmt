@@ -5,15 +5,17 @@ staload "libats/ML/DATS/string.dats"
 
 datavtype flag_result = | present of bool | one of Strptr1 | many of List_vt(Strptr1)
 
-vtypedef flag =
-    @{
-        short = charNZ,
-        long = Strptr1,
-        metavar = Option_vt(Strptr1),
-        help = Strptr1,
-        return = flag_result
-    }
-vtypedef parser(a:vt@ype+) = @{modify = Strptr1 -<lincloptr1>(a, Strptr1)}
+vtypedef flag = @{
+    short = charNZ,
+    long = Strptr1,
+    metavar = Option_vt(Strptr1),
+    help = Strptr1,
+    return = flag_result
+}
+
+vtypedef parser(a:vt@ype+) = @{
+    modify = Strptr1 -<lincloptr1>(a, Strptr1)
+}
 
 fn run_parser{a:vt@ype+}(p: parser(a), s: Strptr1): a = let
     val (x, _) = p.modify(s)
@@ -22,15 +24,14 @@ in
 end
 
 // Type for the parsed command-line arguments.
-vtypedef command_line =
-    @{
-        version = bool,
-        help = bool,
-        no_table = bool,
-        no_parallel = bool,
-        excludes = [m:nat] list(string, m),
-        includes = [m:nat] list(string, m)
-    }
+vtypedef command_line = @{
+    version = bool,
+    help = bool,
+    no_table = bool,
+    no_parallel = bool,
+    excludes = [m:nat] list(string, m),
+    includes = [m:nat] list(string, m)
+}
 
 fun version(): void = println!("polygot version 0.3.31\nCopyright (c) 2018 Vanessa McHale")
 

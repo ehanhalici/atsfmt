@@ -9,7 +9,7 @@ staload "libats/SATS/funarray.sats"
 staload "libats/SATS/deqarray.sats"
 staload _ = "libats/DATS/deqarray.dats"
 
-absvtype queue_vtype(a:vt@ype+,int) = ptr
+absvtype queue_vtype(a:vt@ype +,int) = ptr
 
 vtypedef queue(a:vt0p,id:int) = queue_vtype(a, id)
 vtypedef queue(a:vt0p) = [id:int] queue(a, id)
@@ -41,7 +41,7 @@ assume ISNIL(id:int,b:bool) = unit_p
 
 assume ISFULL(id:int,b:bool) = unit_p
 
-absvtype channel_vtype(a:vt@ype+) = ptr
+absvtype channel_vtype(a:vt@ype +) = ptr
 
 vtypedef channel(a:vt0p) = channel_vtype(a)
 
@@ -87,14 +87,13 @@ in
     deqarray_takeout_atbeg<a>(xs)
 end
 
-implement{a} queue_insert(prf | xs, x) =
+implement{a} queue_insert(prf | xs, x) = {
+    prval () = __assert(prf) where
     {
-        prval () = __assert(prf) where
-        {
-            extern praxi __assert{id:int}(p: ISFULL(id, false)): [false] void
-        }
-        val () = deqarray_insert_atend<a>(xs, x)
+        extern praxi __assert{id:int}(p: ISFULL(id, false)): [false] void
     }
+    val () = deqarray_insert_atend<a>(xs, x)
+}
 
 implement{a} queue_make(cap) = deqarray_make_cap(i2sz(cap))
 
@@ -104,7 +103,7 @@ implement{a} channel_ref(chan) = let
     val @CHANNEL(ch) = chan
     val spin = unsafe_spin_vt2t(ch.spin)
     val (prf | ()) = spin_lock(spin)
-    val () = ch.refcount := ch.refcount+1
+    val () = ch.refcount := ch.refcount + 1
     val () = spin_unlock(prf | spin)
     prval () = fold@(chan)
 in
@@ -128,7 +127,7 @@ in
     in
         Some_vt(que)
     end else let
-        val () = ch.refcount := refcount-1
+        val () = ch.refcount := refcount - 1
         prval () = fold@(chan)
         prval () = $UN.cast2void(chan)
     in

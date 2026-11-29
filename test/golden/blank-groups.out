@@ -12,21 +12,23 @@ typedef size2 = @{
     h = int
 }
 
-datatype color = Red | Green
+datatype color =
+      Red
+    | Green
 
 val width = 80
 val height = 25
 var counter: int = 0
 
-fun area(w: int, h: int): int = w*h
+fun area(w: int, h: int): int = w * h
 // end of [area]
 
 // ikinci fonksiyon
-fun perimeter(w: int, h: int): int = 2*(w+h)
+fun perimeter(w: int, h: int): int = 2 * (w + h)
 overload peri with perimeter
 
-fun even(n: int): bool = if n = 0 then true else odd(n-1)
-and odd(n: int): bool = if n = 0 then false else even(n-1)
+fun even(n: int): bool = if n = 0 then true else odd(n - 1)
+and odd(n: int): bool = if n = 0 then false else even(n - 1)
 
 extern fun greet(): void
 
@@ -38,12 +40,12 @@ implement main0() = let
     val a = 1
     val b = 2
 
-    fun loop(i: int): void = if i < 3 then loop(i+1)
+    fun loop(i: int): void = if i < 3 then loop(i + 1)
 
     val () = loop(0)
     prval () = ()
 in
-    println!(a+b)
+    println!(a + b)
 end
 
 extern fun seg_reset(s: seg): void = "mac#c_seg_reset"

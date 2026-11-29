@@ -177,10 +177,10 @@ fun{a:vt0p} ptr1_intch(p1: Ptr1, p2: Ptr1):<!wrt> void
 (* ****** ****** *)
 //
 fun{a:vt0p} ptr0_getinc(p: &ptr >> _): (a)
-fun{a:vt0p} ptr1_getinc{l:addr}(p: &ptr(l) >> ptr(l+sizeof(a))): (a)
+fun{a:vt0p} ptr1_getinc{l:addr}(p: &ptr(l) >> ptr(l + sizeof(a))): (a)
 //
 fun{a:vt0p} ptr0_setinc(p: &ptr >> _, x: a): void
-fun{a:vt0p} ptr1_setinc{l:addr}(p: &ptr(l) >> ptr(l+sizeof(a)), x: a): void
+fun{a:vt0p} ptr1_setinc{l:addr}(p: &ptr(l) >> ptr(l + sizeof(a)), x: a): void
 //
 (* ****** ****** *)
 //

@@ -5,7 +5,7 @@
 module Language.ATS.Format.Rules ( layout
                                  ) where
 
-import           Data.Char                 (toLower)
+import           Data.Char                 (isUpper, toLower)
 import           Data.Maybe                (fromMaybe, isJust, isNothing)
 import           Language.ATS.Format.Doc
 import           Language.ATS.Format.Style
@@ -161,6 +161,8 @@ gapDoc False = mempty
 expr :: Style -> Ctx -> Maybe Tok -> Expr -> Doc
 expr st ctx before terms = case terms of
     [] -> mempty
+    _ | (target@(_:_), Atom a : rhs@(_:_)) <- break (isAtomText ":=") terms ->
+        group (expr st ctx before target <> text " " <> tok st a <> attach st DeclBody (Just a) rhs)
     _ | Just (first, pieces) <- splitOperators before terms ->
         group (expr st ctx before first <> nest (indentWidth st) (foldMap operand pieces))
     _ -> sequenceDoc st ctx before terms
@@ -208,7 +210,28 @@ isBlockTerm :: Term -> Bool
 isBlockTerm = \case
     Let{}   -> True
     Begin{} -> True
+    Items{} -> True
     _       -> False
+
+isAtomText :: String -> Term -> Bool
+isAtomText s = \case
+    Atom t -> tText t == s
+    _      -> False
+
+-- | Gövdenin tamamı alt alta açılabilen bir değer (kayıt, tuple, dizi, @(if@);
+-- ardından en çok tip açıklaması gelir. rustfmt gibi açılış @=@ satırında kalır.
+isOpenValue :: Expr -> Bool
+isOpenValue (Group o parts _ : rest) = opens && annotation rest
+    where
+        opens = case tText o of
+            "(" -> (length parts > 1 && not (any sequential parts)) || any conditional parts
+            t -> t `elem` ["@{", "'{", "@(", "'(", "@[", "#["] && not (null parts)
+        sequential (Part _ sep) = maybe False ((== ";") . tText) sep
+        conditional (Part [If{}] Nothing) = True
+        conditional _                     = False
+        annotation []    = True
+        annotation (t:_) = isAtomText ":" t
+isOpenValue _ = False
 
 -- | Parantez içinde tek başına @case@.
 isParenCase :: Term -> Bool
@@ -294,6 +317,8 @@ groupWith explode st ctx o parts close
     | tText o == ".<" = tok st o <> compact <> closing mempty
     | null parts = tok st o <> closing mempty
     | explode = group (tok st o <> breakParent <> body <> closing softline)
+    -- kısa sabit listesi (veri tablosu): satır dolduğu ya da yorum geldiği yerde kırılır
+    | packed = group (tok st o <> nest ind (softline <> filled) <> closing softline)
     -- @(pf | )@
     | [Part e (Just s)] <- parts, tText s == "|" =
         group (tok st o <> expr st inner (Just o) e <> gapDoc (not (null e)) <> tok st s <> text " " <> closing mempty)
@@ -302,21 +327,51 @@ groupWith explode st ctx o parts close
         Compact -> tok st o <> align (term st inner (Just o) c) <> closing mempty
     | [Part [i@If{}] Nothing] <- parts, nestedCase st == Block =
         group (tok st o <> ifBreak (nest ind hardline) mempty <> nest ind (term st inner (Just o) i) <> closing softline)
+    -- tek parametreli imza da sığmazsa açılır
+    | header ctx, [Part e Nothing] <- parts, tText o == "(", not (null e) =
+        group (tok st o <> nest ind (softline <> expr st inner (Just o) e) <> closing softline)
     -- içinde kırılacak yeri olmayan uzun tek argüman (dizi gibi) kendi satırına
     -- alınır; "f(g(...))" ve "(a orelse b)" ise parantezle birlikte kalır
     | [Part e Nothing] <- parts, tText o == "(", unbreakable e =
         group (tok st o <> nest ind (softline <> expr st inner (Just o) e) <> closing softline)
-    | [Part e Nothing] <- parts = group (tok st o <> expr st inner (Just o) e <> closing mempty)
+    | [Part e Nothing] <- parts = group (tok st o <> item (Just o) e <> closing mempty)
     -- kırılan niceleyicinin kapanışı kendi satırına iner
     | static inner = group (tok st o <> staticParts (Just o) parts <> closing (if breakable then softline else mempty))
     | otherwise = group (tok st o <> body <> closing softline)
     where
         ind = indentWidth st
+        -- kayıt alanı: uzun metin bile adının yanında kalır
+        item prev e = case break (isAtomText "=") e of
+            (name@(_:_), Atom eq : rhs@(_:_))
+                | tText o `elem` ["@{", "'{"] ->
+                    expr st inner prev name <> text " " <> tok st eq <> case rhs of
+                        [Atom t] | tKind t == Literal -> text " " <> tok st t
+                        _ -> attach st DeclBody (Just eq) rhs
+            _ -> expr st inner prev e
         inner
             | tText o `elem` ["{", "[", "#["] = binder
             | tText o `elem` ["@{", "'{", "@(", "'(", "@["] = value
             | otherwise = ctx { header = False }
         closing brk = maybe mempty (closer st ind brk) close
+        -- rustfmt'ın "mixed" liste düzeni: kısa sabitler yan yana dizilir
+        packed =
+            tText o `elem` ["(", "@(", "'(", "@[", "#["] && not (static ctx) && not (header ctx) && commaStyle st == Trailing
+                && length parts > 1 && all shortLiteral parts
+        shortLiteral (Part e sep) =
+            maybe True ((== ",") . tText) sep && isLiteral e
+                && sum [ length (tText t) | term' <- e, t <- termToks term' ] <= shortItemWidth st
+        isLiteral = \case
+            [Atom t] -> tKind t `elem` [Number, Literal] || tText t `elem` ["true", "false"]
+            [Atom sign, Atom t] -> tText sign `elem` ["~", "-"] && tKind t == Number
+            [Atom name, Group opening [] _] -> map isUpper (take 1 (tText name)) == [True] && tText opening == "("
+            _ -> False
+        filled = case parts of
+            [] -> mempty
+            (Part e s:more) -> expr st inner (Just o) e <> maybe mempty (tok st) s <> fillRest s more
+        fillRest _ [] = mempty
+        fillRest prev (Part e s:more)
+            | null e && isNothing s = mempty
+            | otherwise = group (line <> expr st inner prev e <> maybe mempty (tok st) s) <> fillRest s more
         compact = foldMap (\(Part e s) -> templateDoc st e <> maybe mempty (tok st) s) parts
         -- niceleyiciler: yalnız @|@ ve @;@ çevresi boşluklu, kırılabilir
         staticParts prev = \case
@@ -351,7 +406,7 @@ groupWith explode st ctx o parts close
         trailingBody prev = \case
             [] -> mempty
             (Part e s:more) ->
-                let here = expr st inner prev e <> maybe mempty (separator e) s
+                let here = item prev e <> maybe mempty (separator e) s
                     rest = filter (\(Part e' s') -> not (null e' && isNothing s')) more
                     brk
                         | null rest = mempty
@@ -374,9 +429,9 @@ groupWith explode st ctx o parts close
                         | proofSide sep (Part e s : more) = group (nest (negate comma) brk)
                         | otherwise = nest (negate comma) brk
                     here = case sep of
-                        Nothing -> expr st inner prev e
+                        Nothing -> item prev e
                         Just t -> before (if tText t == "|" then line else softline)
-                                    <> tok st t <> text " " <> expr st inner (Just t) e
+                                    <> tok st t <> text " " <> item (Just t) e
                 in here <> if null more then maybe mempty (\t -> nest (negate comma) softline <> tok st t) s else leadingBody s s more
         -- ", " genişliği kadar geri: öğeler girintide hizalanır
         comma = min 2 ind
@@ -475,9 +530,16 @@ attach st place opener body = case body of
             ArmBody -> text " " <> nest ind whole
             _ -> text " " <> whole
         | isParenCase t -> nest ind (hardline <> whole)
+    -- "val () = x := (" de açılışa kadar aynı satırdadır
+    _ | not isFunctionBody, isOpenValue body || isOpenValue (assigned body) -> text " " <> if notArm then whole else nest ind whole
     _ -> hang ind hugging whole
     where
         ind = indentWidth st
+        -- fonksiyon gövdesi sığıyorsa kendi satırına iner
+        assigned = drop 1 . dropWhile (not . isAtomText ":=")
+        isFunctionBody = case place of
+            FunctionDecl -> True
+            _ -> False
         notArm = case place of
             ArmBody -> False
             BareArm -> False
@@ -516,7 +578,15 @@ ifDoc st whole@(If k _ _ _ _) = group (tooLong <> layouted)
             Trailing -> maybe mempty (\t -> branch t y) th
             Leading -> maybe mempty (\t -> tok st t <> branch t y) th
             where _ = clause
+        -- uzun "(a; b)" dizisi rustfmt bloğu gibi: "then (" ... ") else ("
+        longSequence = \case
+            Group o parts _ ->
+                tText o == "(" && any (\(Part _ s) -> maybe False ((== ";") . tText) s) parts
+                    && maybe True (> ifOneLineWidth st) (flatWidth (term st value Nothing (Group o parts Nothing)))
+            _ -> False
         branch t y = case y of
+            [b@(Group o parts close)]
+                | longSequence b -> text " " <> groupWith True st value o parts close
             (b:_)
                 | isBlockTerm b -> text " " <> expr st value (Just t) y
                 -- "then (" yalnız parantez blok olarak açılıyorsa aynı satırda
@@ -531,6 +601,7 @@ ifDoc st whole@(If k _ _ _ _) = group (tooLong <> layouted)
         -- @let ... end@ ardından @else@ aynı satırda: "end else"
         -- açılan parantez bloğu da: ") else"
         closesBlock y = case y of
+            [b] | longSequence b -> True
             (b:_) -> (isBlockTerm b || isParenGroup b) && forced (term st value Nothing b)
             _ -> False
         brk = if singleLineIf st then line else hardline
@@ -570,10 +641,10 @@ whereDoc st k body =
 -- * bildirimler
 
 itemsDoc :: Style -> Bool -> [Item] -> Doc
-itemsDoc st top = go (0 :: Int) Nothing
+itemsDoc st top = go (0 :: Int) Nothing ""
     where
-        go _ _ [] = mempty
-        go n previous (i@(Item e sep):rest) =
+        go _ _ _ [] = mempty
+        go n previous chain (i@(Item e sep):rest) =
             let first = case (e, sep) of
                     (t:_, _) -> Just (firstTok t)
                     (_, s)   -> s
@@ -604,7 +675,13 @@ itemsDoc st top = go (0 :: Int) Nothing
                 next
                     | follows || null e = previous
                     | otherwise = kind
-            in before <> itemDoc st i' <> go (n + 1) next rest
+                -- "and" zincirin başındaki bildirimin türündendir
+                chain'
+                    | continuation = chain
+                    | otherwise = case [ tText t | Atom t <- take 2 e, tText t `notElem` ["extern", "static"] ] of
+                        (k:_) -> k
+                        [] -> ""
+            in before <> itemDoc st chain' i' <> go (n + 1) next chain' rest
 
 -- | Bir bildirimi kapatan yorum: @// end of [f]@, @(* end of [f] *)@.
 isEndMarker :: Comment -> Bool
@@ -652,12 +729,12 @@ isSignature prefixed e = case splitEquals e of
     (_, Just (_, [Atom s])) -> take 1 (tText s) == "\"" && (prefixed || '#' `elem` tText s)
     _                       -> False
 
-itemDoc :: Style -> Item -> Doc
-itemDoc st (Item terms sep) = body <> maybe mempty (tok st) sep
+itemDoc :: Style -> String -> Item -> Doc
+itemDoc st chain (Item terms sep) = body <> maybe mempty (tok st) sep
     where
         body = case terms of
             [] -> mempty
-            (Atom k:_) | tKind k == Word, tText k `elem` declarationKeywords, tText k /= "local" -> declDoc st terms
+            (Atom k:_) | tKind k == Word, tText k `elem` declarationKeywords, tText k /= "local" -> declDoc st chain terms
             _ -> expr st value Nothing terms
 
 dataKeywords, functionKeywords, sortKeywords :: [String]
@@ -688,12 +765,14 @@ splitWhere es = break isWhere es
         isWhere Where{} = True
         isWhere _       = False
 
-declDoc :: Style -> Expr -> Doc
-declDoc st terms = case splitEquals main' of
-    (headTerms, Nothing) -> headDoc headTerms <> wheres
+declDoc :: Style -> String -> Expr -> Doc
+declDoc st chain terms = case splitEquals main' of
+    (headTerms, Nothing) -> headDoc mempty headTerms <> wheres
     (headTerms, Just (eq, rhs))
-        | keyword `elem` dataKeywords || second `elem` dataKeywords -> dataDoc (headDoc headTerms) eq rhs
-        | otherwise -> headDoc headTerms <> text " " <> tok st eq <> bodyDoc eq rhs <> wheres
+        | kind `elem` dataKeywords || second `elem` dataKeywords -> dataDoc (headDoc mempty headTerms) eq rhs
+        | isFunction, [Atom name] <- rhs, tKind name == Literal ->
+            headDoc (text " " <> tok st eq <> text " " <> tok st name) headTerms <> wheres
+        | otherwise -> headDoc mempty headTerms <> text " " <> tok st eq <> bodyDoc eq rhs <> wheres
     where
         (main', whereTerms) = splitWhere terms
         wheres = foldMap (term st value Nothing) whereTerms
@@ -704,8 +783,10 @@ declDoc st terms = case splitEquals main' of
         second = case words' of
             (_:b:_) -> b
             _       -> ""
-        isFunction = keyword `elem` functionKeywords || (keyword == "extern" && second `elem` functionKeywords)
-        isSort = keyword `elem` sortKeywords || (keyword == "extern" && second `elem` sortKeywords)
+        -- "datatype a = ... and b = ..." içindeki "and" fonksiyon değildir
+        kind = if keyword == "and" && chain `elem` sortKeywords then chain else keyword
+        isFunction = kind `elem` functionKeywords || (keyword == "extern" && second `elem` functionKeywords)
+        isSort = kind `elem` sortKeywords || (keyword == "extern" && second `elem` sortKeywords)
         ctx = Ctx isSort isFunction
         ind = indentWidth st
 
@@ -722,15 +803,16 @@ declDoc st terms = case splitEquals main' of
             | otherwise = attach st DeclBody (Just eq) rhs
 
         -- parametreler sığmazsa alt satıra geçer
-        headDoc [] = mempty
-        headDoc (kw:rest)
+        -- @suffix@ son parametre grubuna katılır
+        headDoc suffix [] = suffix
+        headDoc suffix (kw:rest)
             | keywordOwnLine st, keyword `elem` functionKeywords, not (null rest) =
-                term st ctx Nothing kw <> hardline <> headRest Nothing rest
-            | otherwise = headRest Nothing (kw : rest)
+                term st ctx Nothing kw <> hardline <> headRest suffix Nothing rest
+            | otherwise = headRest suffix Nothing (kw : rest)
 
         -- rustfmt gibi: sığmazsa "(" adın yanında kalır, parametreler alt alta
         -- açılır, dönüş tipi ")" ile aynı satırdadır
-        headRest before parts = case breakParams parts of
+        headRest suffix before parts = case breakParams parts of
             (name, params@(opening:_)) | isFunction, not (null name) ->
                 let prevTok = lastTok (last name)
                     sp = spaced st ctx Nothing prevTok (firstTok opening)
@@ -746,10 +828,10 @@ declDoc st terms = case splitEquals main' of
                         group (sequenceDoc st ctx before lead
                                  <> nest ind (quantified (lastTok (last lead)) qs)
                                  <> (if sp then line else softline))
-                            <> group (sequenceDoc st ctx (Just prevTok) own <> returns)
+                            <> group (sequenceDoc st ctx (Just prevTok) own <> returns <> suffix)
                     _ -> group (sequenceDoc st ctx before name <> gapDoc sp
-                                  <> group (sequenceDoc st ctx (Just prevTok) own <> returns))
-            _ -> group (sequenceDoc st ctx before parts)
+                                  <> group (sequenceDoc st ctx (Just prevTok) own <> returns <> suffix))
+            _ -> group (sequenceDoc st ctx before parts <> suffix)
         -- adın ardındaki "{...}" ve ".<...>." grupları
         quantifiers name =
             let (qs, lead) = span isQuantifier (reverse name)

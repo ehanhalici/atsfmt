@@ -19,7 +19,7 @@ extern void *rawmemchr(const void *s, int c);
 extern fun rawmemchr{l:addr}{m:int}(
     pf: bytes_v(l, m) | p: ptr(l),
     c: int
-): [l2:addr | l+m > l2] (bytes_v(l, l2-l), bytes_v(l2, l+m-l2) | ptr(l2)) = "mac#atslib_rawmemchr"
+): [l2:addr | l + m > l2] (bytes_v(l, l2 - l), bytes_v(l2, l + m - l2) | ptr(l2)) = "mac#atslib_rawmemchr"
 
 (* ****** ****** *)
 #define BUFSZ (16*1024)
@@ -28,7 +28,7 @@ extern fun rawmemchr{l:addr}{m:int}(
 extern fun freadc{l:addr}(pf: !bytes_v(l, BUFSZ) | inp: FILEref, p: ptr(l), c: char): size_t
 
 implement freadc(pf | inp, p, c) = let
-    var n = $extfcall(size_t, "fread", p, sizeof<char>, BUFSZ-1, inp)
+    var n = $extfcall(size_t, "fread", p, sizeof<char>, BUFSZ - 1, inp)
     val () = $UN.ptr0_set<char>(ptr_add<char>(p, n), c)
 in
     n
@@ -42,7 +42,7 @@ implement wclbuf(pf | p, pz, c, res) = let
 in
     if p2 < pz then let
         prval (pf21, pf22) = array_v_uncons(pf2)
-        var res = wclbuf(pf22 | ptr_succ<byte>(p2), pz, c, res+1)
+        var res = wclbuf(pf22 | ptr_succ<byte>(p2), pz, c, res + 1)
         prval () = pf2 := array_v_cons(pf21, pf22)
         prval () = pf := bytes_v_unsplit(pf1, pf2)
     in

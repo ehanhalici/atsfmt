@@ -128,6 +128,8 @@ settings =
     , choice "list-layout" "A list that does not fit: first all items on one indented line, or one item per line at once"
         [("fill", True), ("one-per-line", False)]
         listFill (\x s -> s { listFill = x })
+    , number "short-list-item-width" "Lists of constants no wider than this are packed several to a line, and a line comment ends the line (data tables); 0 writes them like other lists"
+        shortItemWidth (\x s -> s { shortItemWidth = x })
     , choice "proof-bar" "In a broken `(pf | x, y)` list: keep proofs on the line of the first value, or break at `|` like at a comma"
         [("same-line", True), ("break", False)]
         proofBarSameLine (\x s -> s { proofBarSameLine = x })

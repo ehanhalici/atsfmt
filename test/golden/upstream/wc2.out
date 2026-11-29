@@ -15,12 +15,14 @@ size_t sub_ptr1_ptr1_size(atstype_ptr p1, atstype_ptr p2) {
 }
 %}
 
-extern fn sub_ptr1_ptr1_size{l0,l1:addr | l0 >= l1}(p1: ptr(l0), p2: ptr(l1)):<> size_t(l0-l1) =
-    "ext#"
+extern fn sub_ptr1_ptr1_size{l0,l1:addr | l0 >= l1}(
+    p1: ptr(l0),
+    p2: ptr(l1)
+):<> size_t(l0 - l1) = "ext#"
 
 extern castfn bounded(size_t): [n:nat] size_t(n)
 
-fn bptr_succ{l:addr}(p: ptr(l)):<> ptr(l+1) = $UN.cast(ptr1_succ<byte>(p))
+fn bptr_succ{l:addr}(p: ptr(l)):<> ptr(l + 1) = $UN.cast(ptr1_succ<byte>(p))
 
 fn freadc{l:addr | l != null}{sz:nat | sz >= 1}(
     pf: !bytes_v(l, sz) | inp: !FILEptr1,
@@ -57,13 +59,13 @@ implement empty_file = @{lines = 0, blanks = 0, comments = 0, doc_comments = 0}:
 
 implement add_file(f0, f1) =
     @{
-        lines = f0.lines+f1.lines,
-        blanks = f0.blanks+f1.blanks,
-        comments = f0.comments+f1.comments,
-        doc_comments = f0.doc_comments+f1.doc_comments
+        lines = f0.lines + f1.lines,
+        blanks = f0.blanks + f1.blanks,
+        comments = f0.comments + f1.comments,
+        doc_comments = f0.doc_comments + f1.doc_comments
     }: file
 
-fn byteview_read_as_char{l0:addr}{m:nat}{l1:addr | l1 <= l0+m}(
+fn byteview_read_as_char{l0:addr}{m:nat}{l1:addr | l1 <= l0 + m}(
     pf: !bytes_v(l0, m) | p: ptr(l1)
 ): char = $UN.ptr0_get<char>(p)
 
@@ -77,7 +79,7 @@ fn count_for_loop{l:addr | l != null}{m:nat}{n:nat | n <= m}(
         | regular() => begin
                 case+ c of
                 | '\n' =>
-                    (free(st); file_st.lines := file_st.lines+1; st := post_newline_whitespace)
+                    (free(st); file_st.lines := file_st.lines + 1; st := post_newline_whitespace)
                 | '\'' => (free(st); st := post_tick)
                 | '"' => (free(st); st := in_string)
                 | '/' => (free(st); st := post_slash)
@@ -85,7 +87,7 @@ fn count_for_loop{l:addr | l != null}{m:nat}{n:nat | n <= m}(
             end
         | in_string() => begin
                 case+ c of
-                | '\n' => file_st.lines := file_st.lines+1
+                | '\n' => file_st.lines := file_st.lines + 1
                 | '\\' => (free(st); st := post_backslash_in_string)
                 | '"' => (free(st); st := regular)
                 | _ => ()
@@ -93,14 +95,15 @@ fn count_for_loop{l:addr | l != null}{m:nat}{n:nat | n <= m}(
         | post_asterisk_in_block_comment() => begin
                 case+ c of
                 | '/' => (free(st); st := post_block_comment)
-                | '\n' => (free(st); file_st.comments := file_st.comments+1; st := in_block_comment)
+                | '\n' =>
+                    (free(st); file_st.comments := file_st.comments + 1; st := in_block_comment)
                 | '*' => ()
                 | _ => (free(st); st := in_block_comment)
             end
         | in_block_comment() => begin
                 case+ c of
                 | '*' => (free(st); st := post_asterisk_in_block_comment)
-                | '\n' => file_st.comments := file_st.comments+1
+                | '\n' => file_st.comments := file_st.comments + 1
                 | _ => ()
             end
         | line_comment() => begin
@@ -108,26 +111,26 @@ fn count_for_loop{l:addr | l != null}{m:nat}{n:nat | n <= m}(
                 | '\n' =>
                     (
                         free(st);
-                        file_st.comments := file_st.comments+1;
+                        file_st.comments := file_st.comments + 1;
                         st := post_newline_whitespace
                     )
                 | _ => ()
             end
         | post_backslash_in_string() => begin
                 case+ c of
-                | '\n' => (free(st); file_st.lines := file_st.lines+1; st := in_string)
+                | '\n' => (free(st); file_st.lines := file_st.lines + 1; st := in_string)
                 | _ => ()
             end
         | ~post_slash() => begin
                 case+ c of
                 | '/' => st := line_comment
-                | '\n' => (file_st.lines := file_st.lines+1; st := post_newline_whitespace)
+                | '\n' => (file_st.lines := file_st.lines + 1; st := post_newline_whitespace)
                 | '*' => st := in_block_comment
                 | _ => st := regular
             end
         | post_newline_whitespace() => begin
                 case+ c of
-                | '\n' => (file_st.blanks := file_st.blanks+1)
+                | '\n' => (file_st.blanks := file_st.blanks + 1)
                 | '\t' => ()
                 | ' ' => ()
                 | '/' => (free(st); st := post_slash)
@@ -141,7 +144,7 @@ fn count_for_loop{l:addr | l != null}{m:nat}{n:nat | n <= m}(
                 | '\n' =>
                     (
                         free(st);
-                        file_st.comments := file_st.comments+1;
+                        file_st.comments := file_st.comments + 1;
                         st := post_newline_whitespace
                     )
                 | '/' => (free(st); st := post_slash)
@@ -152,7 +155,7 @@ fn count_for_loop{l:addr | l != null}{m:nat}{n:nat | n <= m}(
 
     var res: file = empty_file
     var i: size_t
-    val () = for*{i:nat | i <= m} .<i>. (i: size_t(i)) => (i := bufsz; i != 0; i := i-1)(let
+    val () = for*{i:nat | i <= m} .<i>. (i: size_t(i)) => (i := bufsz; i != 0; i := i - 1)(let
         var current_char = byteview_read_as_char(pf | add_ptr_bsz(p, i))
     in
         advance_char(current_char, parse_st, res)
@@ -169,11 +172,15 @@ fn count_lines_for_loop{l:addr | l != null}{m:nat}{n:nat | n <= m}(
 ): int = let
     var res: int = 0
     var i: size_t
-    val () = for*{i:nat | i <= n} .<n-i>. (i: size_t(i)) => (i := i2sz(0); i < bufsz; i := i+1)(let
+    val () = for*{i:nat | i <= n} .<n-i>. (i: size_t(i)) => (
+        i := i2sz(0);
+        i < bufsz;
+        i := i + 1
+    )(let
         var current_char = byteview_read_as_char(pf | add_ptr_bsz(ptr, i))
     in
         case+ current_char of
-        | '\n' => res := res+1
+        | '\n' => res := res + 1
         | _ => ()
     end)
 in
@@ -196,7 +203,7 @@ fn count_file_for_loop(inp: !FILEptr1): int = let
             prval () = lt_bufsz(fb_prf)
             var acc = count_lines_for_loop(pf | p, fb_prf)
         in
-            acc+loop(pf | inp, p)
+            acc + loop(pf | inp, p)
         end
     end
 
@@ -227,7 +234,7 @@ fn count_file(inp: !FILEptr1): file = let
             prval () = lt_bufsz(fb_prf)
             var acc = count_for_loop(pf | p, st, fb_prf)
         in
-            acc+loop(pf | inp, st, p)
+            acc + loop(pf | inp, st, p)
         end
     end
 

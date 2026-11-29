@@ -73,7 +73,7 @@ array_v
 
 (* ****** ****** *)
 
-dataview arrayopt_v(a:vt@ype+,addr,int,bool) = // HX: for optional array view
+dataview arrayopt_v(a:vt@ype +,addr,int,bool) = // HX: for optional array view
     | {l:addr}{n:int} arrayopt_v_some(a, l, n, true) of array_v(a, l, n)
     | {l:addr}{n:int} arrayopt_v_none(a, l, n, false) of array_v(a?, l, n)
 // end of [arrayopt_v]
@@ -126,15 +126,14 @@ prfun array_v_unnil_nil: {a1,a2:vt0p}{l:addr} array_v(a1, l, 0) -<prf> array_v(a
 //
 (* ****** ****** *)
 //
-praxi array_v_cons: {a:vt0p}{l:addr}{n:int}(a @ l, array_v(INV(a), l+sizeof(a), n)) -<prf> array_v(
-    a,
-    l,
-    n+1
-)
+praxi array_v_cons: {a:vt0p}{l:addr}{n:int}(
+    a @ l,
+    array_v(INV(a), l + sizeof(a), n)
+) -<prf> array_v(a, l, n + 1)
 //
 praxi array_v_uncons: {a:vt0p}{l:addr}{n:int | n > 0} array_v(INV(a), l, n) -<prf>(
     a @ l,
-    array_v(a, l+sizeof(a), n-1)
+    array_v(a, l + sizeof(a), n - 1)
 )
 //
 (* ****** ****** *)
@@ -219,14 +218,15 @@ fun{a:vt0p} array_ptr_takeout{l:addr}{n:int}{i:nat | i < n}(
     array_v(INV(a), l, n) | ptr l,
     size_t i
 ): (
-    a @ (l+i*sizeof(a)), a @ (l+i*sizeof(a)) -<lin,prf> array_v(a, l, n) | ptr(l+i*sizeof(a))
+    a @ (l + i * sizeof(a)), a @ (l + i * sizeof(a)) -<lin,prf> array_v(a, l, n) | ptr(l
+        + i * sizeof(a))
 ) (* end of [array_ptr_takeout] *)
 
 (* ****** ****** *)
 
-fun{a:vt0p} array_ptr_alloc
-    {n:int}
-(asz: size_t n):<!wrt> [l:agz] (array_v(a?, l, n), mfree_gc_v(l) | ptr l) (* end of [array_ptr_alloc] *)
+fun{a:vt0p} array_ptr_alloc{n:int}(
+    asz: size_t n
+):<!wrt> [l:agz] (array_v(a?, l, n), mfree_gc_v(l) | ptr l) (* end of [array_ptr_alloc] *)
 
 fun{ (*void*)} array_ptr_free{a:vt0p}{l:addr}{n:int}(
     array_v(a?, l, n), mfree_gc_v(l) | ptr l
@@ -287,9 +287,9 @@ macdef array2list = array_copy_to_list_vt
 //
 fun{a:vt0p} array_tabulate$fopr(i: size_t): (a)
 //
-fun{a:vt0p} array_ptr_tabulate
-    {n:int}
-(asz: size_t(n)): [l:addr] (array_v(a, l, n), mfree_gc_v(l) | ptr(l))
+fun{a:vt0p} array_ptr_tabulate{n:int}(
+    asz: size_t(n)
+): [l:addr] (array_v(a, l, n), mfree_gc_v(l) | ptr(l))
 // end of [arrayptr_tabulate]
 //
 (* ****** ****** *)

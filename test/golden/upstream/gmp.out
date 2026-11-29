@@ -460,10 +460,18 @@ overload mpz_fdiv_q with mpz_fdiv3_q_ulint
 ** unpredictable. No other constraints on the passing arguments.
 *)
 //
-fun mpz_fdiv4_qr_mpz(quot: &mpz >> _, rem: &mpz >> _, dividend: &mpz, divisor: &mpz):<> void =
-    "mac#%"
-fun mpz_fdiv4_qr_ulint(quot: &mpz >> _, rem: &mpz >> _, dividend: &mpz, divisor: ulint):<> ulint =
-    "mac#%"
+fun mpz_fdiv4_qr_mpz(
+    quot: &mpz >> _,
+    rem: &mpz >> _,
+    dividend: &mpz,
+    divisor: &mpz
+):<> void = "mac#%"
+fun mpz_fdiv4_qr_ulint(
+    quot: &mpz >> _,
+    rem: &mpz >> _,
+    dividend: &mpz,
+    divisor: ulint
+):<> ulint = "mac#%"
 
 //
 symintr mpz_fdiv_qr

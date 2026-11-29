@@ -4,11 +4,17 @@
 staload "mem.sats"
 
 (* A comment before a datatype *)
-datatype Mode = | Normal | SelfTest
+datatype Mode =
+    | Normal
+    | SelfTest
 
-datatype tree(a:t@ype) = Leaf of () | Node of (tree a, a, tree a)
+datatype tree(a:t@ype) =
+      Leaf of ()
+    | Node of (tree a, a, tree a)
 
-dataprop FACT(int,int) = | FACTbas(0, 1) | {n:pos}{r:int} FACTind(n, n*r) of FACT(n-1, r)
+dataprop FACT(int,int) =
+    | FACTbas(0, 1)
+    | {n:pos}{r:int} FACTind(n, n * r) of FACT(n - 1, r)
 
 typedef point = @{
     x = int,
@@ -26,9 +32,9 @@ implement fact{n}(n) = let
         r: int r
     ): [r:int] (FACT(n, r) | int r) =
         if i < n then let
-            val (pfmul | r1) = imul2(i+1, r)
+            val (pfmul | r1) = imul2(i + 1, r)
         in
-            loop(FACTind(pf, pfmul) | n, i+1, r1)
+            loop(FACTind(pf, pfmul) | n, i + 1, r1)
         end else
             (pf | r)
 in
@@ -38,11 +44,11 @@ end
 local
     var cnt: int = 0
 in
-    fun next(): int = (cnt := cnt+1; cnt)
+    fun next(): int = (cnt := cnt + 1; cnt)
 end
 
 fun f(x: int): int = loop(x) where
 {
-    fun loop(i: int): int = if i > 0 then loop(i-1) else i
+    fun loop(i: int): int = if i > 0 then loop(i - 1) else i
 }
 #endif

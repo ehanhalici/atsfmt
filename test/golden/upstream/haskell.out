@@ -31,20 +31,20 @@ implement free_st(st) =
 implement parse_state_hs_tostring(st) =
     case+ st of
     | in_string() => "in_string"
-    | in_block_comment(i) => "in_block_comment("+tostring_int(i)+")"
+    | in_block_comment(i) => "in_block_comment(" + tostring_int(i) + ")"
     | post_lbrace() => "post_lbrace"
     | post_lbrace_regular() => "post_lbrace_regular"
     | post_backslash_in_string() => "post_backslash_in_string"
     | line_comment() => "line_comment"
     | line_comment_end() => "line_comment_end"
-    | post_asterisk_in_block_comment(i) => "post_asterisk_in_block_comment("+tostring_int(i)+")"
+    | post_asterisk_in_block_comment(i) => "post_asterisk_in_block_comment(" + tostring_int(i) + ")"
     | post_asterisk_in_block_comment_first_line(i) =>
-        "post_asterisk_in_block_comment_first_line("+tostring_int(i)+")"
+        "post_asterisk_in_block_comment_first_line(" + tostring_int(i) + ")"
     | regular() => "regular"
     | post_newline_whitespace() => "post_newline_whitespace"
     | post_block_comment() => "post_block_comment"
     | post_tick() => "post_tick"
-    | in_block_comment_first_line(i) => "in_block_comment_first_line("+tostring_int(i)+")"
+    | in_block_comment_first_line(i) => "in_block_comment_first_line(" + tostring_int(i) + ")"
     | post_hyphen() => "post_hyphen"
     | post_hyphen_regular() => "post_hyphen_regular"
 
@@ -59,7 +59,7 @@ fn count_hs_for_loop{l:addr | l != null}{m:nat}{n:nat | n <= m}(
         | regular() => begin
                 case+ c of
                 | '\n' =>
-                    (free(st); file_st.lines := file_st.lines+1; st := post_newline_whitespace)
+                    (free(st); file_st.lines := file_st.lines + 1; st := post_newline_whitespace)
                 | '\'' => (free(st); st := post_tick)
                 | '"' => (free(st); st := in_string)
                 | '\{' => (free(st); st := post_lbrace_regular)
@@ -69,7 +69,11 @@ fn count_hs_for_loop{l:addr | l != null}{m:nat}{n:nat | n <= m}(
 
     var res: file = empty_file
     var i: size_t
-    val () = for*{i:nat | i <= n} .<n-i>. (i: size_t(i)) => (i := i2sz(0); i < bufsz; i := i+1)(let
+    val () = for*{i:nat | i <= n} .<n-i>. (i: size_t(i)) => (
+        i := i2sz(0);
+        i < bufsz;
+        i := i + 1
+    )(let
         var current_char = byteview_read_as_char(pf | add_ptr_bsz(p, i))
     in
         advance_char(current_char, parse_st, res)
@@ -99,7 +103,7 @@ fn count_file_hs(inp: !FILEptr1): file = let
             prval () = lt_bufsz(fb_prf)
             var acc = count_hs_for_loop(pf | p, st, fb_prf)
         in
-            acc+loop(pf | inp, st, p)
+            acc + loop(pf | inp, st, p)
         end
     end
 

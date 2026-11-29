@@ -29,8 +29,8 @@ fun stop_plain_string(c: char): bool =
 fun map{a:vtype}{b:vtype}(f: a -<lincloptr1> b, x: parser(a)): parser(b) = let
     val g = x.modify
 in
-    @{modify
-        = llam c =<lincloptr1> begin
+    @{modify =
+        llam c =<lincloptr1> begin
             let
                 val (y, z): (cstream, a) = g(c)
                 val w: b = f(z)
@@ -45,8 +45,8 @@ extern fun bind{a:vtype}{b:vtype}(x: parser(a), f: a -<lincloptr1> parser(b)): p
 fun pure{a:vtype}(x: a): parser(a) = @{modify = llam c =<lincloptr1>(c, x)}
 
 fun chain{a:vtype}{b:vtype}(x: parser(a), y: parser(b)): parser(b) =
-    @{modify
-        = llam c =<lincloptr1> let
+    @{modify =
+        llam c =<lincloptr1> let
             val f = x.modify
             val g = y.modify
             val (pre_res, _) = f(c)
@@ -84,16 +84,16 @@ fun consume_int(): parser(token) = pre_consume_int() where
     fun pre_consume_int(): parser(token) = let
         fun loop(input: cstream, data: int): (cstream, int) =
             case+ !input of
-            | ~stream_vt_cons('0', xs) => loop(xs, 10*data)
-            | ~stream_vt_cons('1', xs) => loop(xs, 10*data+1)
-            | ~stream_vt_cons('2', xs) => loop(xs, 10*data+2)
-            | ~stream_vt_cons('3', xs) => loop(xs, 10*data+3)
-            | ~stream_vt_cons('4', xs) => loop(xs, 10*data+4)
-            | ~stream_vt_cons('5', xs) => loop(xs, 10*data+5)
-            | ~stream_vt_cons('6', xs) => loop(xs, 10*data+6)
-            | ~stream_vt_cons('7', xs) => loop(xs, 10*data+7)
-            | ~stream_vt_cons('8', xs) => loop(xs, 10*data+8)
-            | ~stream_vt_cons('9', xs) => loop(xs, 10*data+9)
+            | ~stream_vt_cons('0', xs) => loop(xs, 10 * data)
+            | ~stream_vt_cons('1', xs) => loop(xs, 10 * data + 1)
+            | ~stream_vt_cons('2', xs) => loop(xs, 10 * data + 2)
+            | ~stream_vt_cons('3', xs) => loop(xs, 10 * data + 3)
+            | ~stream_vt_cons('4', xs) => loop(xs, 10 * data + 4)
+            | ~stream_vt_cons('5', xs) => loop(xs, 10 * data + 5)
+            | ~stream_vt_cons('6', xs) => loop(xs, 10 * data + 6)
+            | ~stream_vt_cons('7', xs) => loop(xs, 10 * data + 7)
+            | ~stream_vt_cons('8', xs) => loop(xs, 10 * data + 8)
+            | ~stream_vt_cons('9', xs) => loop(xs, 10 * data + 9)
             | ~stream_vt_cons(_, xs) => (xs, data)
             | ~stream_vt_nil() => ($ldelay(stream_vt_nil), data)
 

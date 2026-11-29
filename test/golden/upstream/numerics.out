@@ -11,9 +11,12 @@ fun exp{n:nat} .<n>. (x: int, n: int(n)):<> int =
     | x => begin
             if n > 0 then let
                 val n2 = half(n)
-                val i2 = n%2
+                val i2 = n % 2
             in
-                if i2 = 0 then exp(x*x, n2) else x*exp(x*x, n2)
+                if i2 = 0 then
+                    exp(x * x, n2)
+                else
+                    x * exp(x * x, n2)
             end else
                 1
         end
@@ -34,9 +37,9 @@ fn is_prime(k: intGt(0)): bool =
             let
                 fun loop{n:nat}{m:nat} .<max(0,m-n)>. (i: int(n), bound: int(m)):<> bool =
                     if i < bound then
-                        if k%i = 0 then false else loop(i+1, bound)
+                        if k % i = 0 then false else loop(i + 1, bound)
                     else if i = bound then
-                        if k%i = 0 then false else true
+                        if k % i = 0 then false else true
                     else
                         true
             in

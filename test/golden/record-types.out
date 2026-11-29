@@ -32,7 +32,7 @@ typedef plain = int
 typedef pair = @(int, int)
 typedef boxed = ref(@{a = int})
 
-fun area(r: @{w = int, h = int}): int = r.w*r.h
+fun area(r: @{w = int, h = int}): int = r.w * r.h
 
 val origin = @{x = 0, y = 0}
 

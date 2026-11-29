@@ -3,7 +3,10 @@
 staload "libats/ML/SATS/string.sats"
 staload "libats/ML/DATS/string.dats"
 
-datavtype flag_result = | present of bool | one of Strptr1 | many of List_vt(Strptr1)
+datavtype flag_result =
+    | present of bool
+    | one of Strptr1
+    | many of List_vt(Strptr1)
 
 vtypedef flag = @{
     short = charNZ,
@@ -13,11 +16,11 @@ vtypedef flag = @{
     return = flag_result
 }
 
-vtypedef parser(a:vt@ype+) = @{
+vtypedef parser(a:vt@ype +) = @{
     modify = Strptr1 -<lincloptr1>(a, Strptr1)
 }
 
-fn run_parser{a:vt@ype+}(p: parser(a), s: Strptr1): a = let
+fn run_parser{a:vt@ype +}(p: parser(a), s: Strptr1): a = let
     val (x, _) = p.modify(s)
 in
     x
@@ -53,7 +56,7 @@ fun help(): void =
 fun is_flag(s: string): bool = string_is_prefix("-", s)
 
 fn bad_exclude(s: string): void =
-    (println!("\33[31mError:\33[0m flag "+s+" must be followed by an argument"); exit(0); ())
+    (println!("\33[31mError:\33[0m flag " + s + " must be followed by an argument"); exit(0); ())
 
 fun process_short{s:int | s > 0}(s: string(s), acc: command_line): command_line = let
     var str = string_make_substring(s, i2sz(0), i2sz(1))
@@ -66,7 +69,7 @@ fun process_short{s:int | s > 0}(s: string(s), acc: command_line): command_line 
         | "e" => bad_exclude(s)
         | "V" => acc_r->version := true
         | "-" => ()
-        | _ => (println!("\33[31mError:\33[0m flag '"+s+"' not recognized"); exit(0); ())
+        | _ => (println!("\33[31mError:\33[0m flag '" + s + "' not recognized"); exit(0); ())
 
     fn witness(s: string): [n:nat | n > 0] string(n) = $UN.cast(s)
 
@@ -88,20 +91,26 @@ fun process(s: string, acc: command_line, is_first: bool): command_line = let
             | "--no-table" =>
                 if not(acc.no_table) then
                     acc_r->no_table := true
-                else
-                    (println!("\33[31mError:\33[0m flag "+s+" cannot appear twice"); exit(0); ())
+                else (
+                    println!("\33[31mError:\33[0m flag " + s + " cannot appear twice");
+                    exit(0);
+                    ()
+                )
             | "-t" =>
                 if not(acc.no_table) then
                     acc_r->no_table := true
-                else
-                    (println!("\33[31mError:\33[0m flag "+s+" cannot appear twice"); exit(0); ())
+                else (
+                    println!("\33[31mError:\33[0m flag " + s + " cannot appear twice");
+                    exit(0);
+                    ()
+                )
             | "--no-parallel" => acc_r->no_parallel := true
             | "-p" => acc_r->no_parallel := true
             | "--version" => acc_r->version := true
             | "-V" => acc_r->version := true
             | "-e" => bad_exclude(s)
             | "--exclude" => bad_exclude(s)
-            | _ => (println!("\33[31mError:\33[0m flag '"+s+"' not recognized"); exit(0); ())
+            | _ => (println!("\33[31mError:\33[0m flag '" + s + "' not recognized"); exit(0); ())
         else if not(is_first) then
             acc_r->includes := list_cons(s, acc.includes)
         else
@@ -113,9 +122,11 @@ end
 fun process_excludes(s: string, acc: command_line): command_line = let
     var acc_r = ref<command_line>(acc)
     val () =
-        if is_flag(s) then
-            (println!("Error: flag "+s+" found where a directory name was expected"); exit(0); ())
-        else
+        if is_flag(s) then (
+            println!("Error: flag " + s + " found where a directory name was expected");
+            exit(0);
+            ()
+        ) else
             acc_r->excludes := list_cons(s, acc.excludes)
 in
     !acc_r
@@ -130,9 +141,9 @@ fnx get_cli{n:int | n >= 1}{m:nat | m < n} .<n-m>. (
 ): command_line = let
     var arg = argv[current]
 in
-    if current < argc-1 then
+    if current < argc - 1 then
         if arg != "--exclude" && arg != "-e" then let
-            val c = get_cli(argc, argv, current+1, false, acc)
+            val c = get_cli(argc, argv, current + 1, false, acc)
         in
             if prev_is_exclude && current != 0 then
                 process_excludes(arg, c)
@@ -141,7 +152,7 @@ in
             else
                 c
         end else let
-            val c = get_cli(argc, argv, current+1, true, acc)
+            val c = get_cli(argc, argv, current + 1, true, acc)
         in
             c
         end

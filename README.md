@@ -15,7 +15,11 @@ code tokens and comments as the input, `atsfmt` reports an error and leaves the
 file alone. The output does not depend on how the input was laid out, except for
 blank lines and for whether a comment sits on its own line.
 
-## Record types
+## Datatypes and record types
+
+Constructors of a `datatype` (and `datavtype`, `dataprop`, ...) are written one per
+line, as `rustfmt` writes an `enum`; `datatype-style = "one-line-if-fits"` keeps a
+short one on one line.
 
 A record type in `typedef`, `vtypedef`, `stadef`, `assume` and the like is written
 one field per line, as `rustfmt` writes a `struct`, and stands apart like a
@@ -29,6 +33,21 @@ typedef XI2DevInfo = @{
     is_stylus = int
 }
 ```
+
+## Data tables
+
+A list of short constants (numbers, strings, `Name()`; up to
+`short-list-item-width`, 10 characters) that does not fit on one line is packed as
+`rustfmt` packs arrays: several to a line, and a line comment ends the line.
+
+```ats
+val g_font = arrayref_make_arrpsz($arrpsz{int}(
+    0x00, 0x00, 0x00, 0x00, 0x00, // 0
+    0x7F, 0x41, 0x41, 0x41, 0x7F // 1
+))
+```
+
+Line breaks without comments are not kept: they are filled up to the width.
 
 ## Blank lines
 
@@ -144,8 +163,9 @@ denser style.
 ## Style
 
 There is no official ATS style guide. Line breaking, the 4-space indentation and
-the 100-column width follow `rustfmt`; `case` alignment and spacing follow the
-ATS2 distribution (`prelude`, `libats`).
+the 100-column width follow `rustfmt`, as do spaces around binary operators
+(`arithmetic-spacing = "compact"` writes `a+b`); `case` alignment and the rest of
+the spacing follow the ATS2 distribution (`prelude`, `libats`).
 
 ## Development
 

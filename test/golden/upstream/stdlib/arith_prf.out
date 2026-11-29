@@ -63,8 +63,8 @@ propdef MUL = MUL_prop
 
 (* ****** ****** *)
 
-praxi mul_make: {m,n:int}() -<prf> MUL(m, n, m*n)
-praxi mul_elim: {m,n:int}{p:int} MUL(m, n, p) -<prf> [p == m*n] void
+praxi mul_make: {m,n:int}() -<prf> MUL(m, n, m * n)
+praxi mul_elim: {m,n:int}{p:int} MUL(m, n, p) -<prf> [p == m * n] void
 
 (* ****** ****** *)
 //
@@ -77,7 +77,7 @@ prfun mul_isfun2{m,n:int}{p1,p2:int}(MUL(m, n, p1), MUL(m, n, p2)):<prf> EQINT(p
 //
 // HX: (m+i)*n = m*n+i*n
 //
-praxi mul_add_const{i:int}{m,n:int}{p:int}(pf: MUL(m, n, p)):<prf> MUL(m+i, n, p+i*n)
+praxi mul_add_const{i:int}{m,n:int}{p:int}(pf: MUL(m, n, p)):<prf> MUL(m + i, n, p + i * n)
 // end of [mul_add_const]
 //
 (* ****** ****** *)
@@ -89,7 +89,7 @@ praxi mul_expand_linear // a,b,c,d: constants!
     {c,d:int}
     {x,y:int}
     {xy:int}
-(pf: MUL(x, y, xy)):<prf> MUL(a*x+b, c*y+d, a*c*xy+a*d*x+b*c*y+b*d)
+(pf: MUL(x, y, xy)):<prf> MUL(a * x + b, c * y + d, a * c * xy + a * d * x + b * c * y + b * d)
 // end of [mul_expand_linear]
 
 (* ****** ****** *)
@@ -103,22 +103,30 @@ praxi mul_expand2_linear // a1,b1,c1,a2,b2,c2: constants!
     {y1,y2:int}
     {x1y1,x1y2,x2y1,x2y2:int}
 (MUL(x1, y1, x1y1), MUL(x1, y2, x1y2), MUL(x2, y1, x2y1), MUL(x2, y2, x2y2)):<prf> MUL_prop(
-    a1*x1+a2*x2+b,
-    c1*y1+c2*y2+d,
-    a1*c1*x1y1+a1*c2*x1y2+a2*c1*x2y1+a2*c2*x2y2+a1*d*x1+a2*d*x2+b*c1*y1+b*c2*y2+b*d
+    a1 * x1 + a2 * x2 + b,
+    c1 * y1 + c2 * y2 + d,
+    a1 * c1 * x1y1
+        + a1 * c2 * x1y2
+        + a2 * c1 * x2y1
+        + a2 * c2 * x2y2
+        + a1 * d * x1
+        + a2 * d * x2
+        + b * c1 * y1
+        + b * c2 * y2
+        + b * d
 ) (* end of [mul_expand2_linear] *)
 
 (* ****** ****** *)
 //
-prfun mul_gte_gte_gte: {m,n:int | m >= 0; n >= 0}() -<prf> [m*n >= 0] void
-prfun mul_lte_gte_lte: {m,n:int | m <= 0; n >= 0}() -<prf> [m*n <= 0] void
-prfun mul_gte_lte_lte: {m,n:int | m >= 0; n <= 0}() -<prf> [m*n <= 0] void
-prfun mul_lte_lte_gte: {m,n:int | m <= 0; n <= 0}() -<prf> [m*n >= 0] void
+prfun mul_gte_gte_gte: {m,n:int | m >= 0; n >= 0}() -<prf> [m * n >= 0] void
+prfun mul_lte_gte_lte: {m,n:int | m <= 0; n >= 0}() -<prf> [m * n <= 0] void
+prfun mul_gte_lte_lte: {m,n:int | m >= 0; n <= 0}() -<prf> [m * n <= 0] void
+prfun mul_lte_lte_gte: {m,n:int | m <= 0; n <= 0}() -<prf> [m * n >= 0] void
 //
 (* ****** ****** *)
 //
 prfun mul_nat_nat_nat: {m,n:nat}{p:int} MUL(m, n, p) -<prf> [p >= 0] void
-prfun mul_pos_pos_pos: {m,n:pos}{p:int} MUL(m, n, p) -<prf> [p >= m+n-1] void
+prfun mul_pos_pos_pos: {m,n:pos}{p:int} MUL(m, n, p) -<prf> [p >= m + n - 1] void
 //
 (* ****** ****** *)
 //
@@ -139,14 +147,14 @@ prfun mul_is_commutative{m,n:int}{p,q:int}(pf1: MUL(m, n, p), pf2: MUL(n, m, q))
 prfun mul_distribute{m:int}{n1,n2:int}{p1,p2:int}(
     pf1: MUL(m, n1, p1),
     pf2: MUL(m, n2, p2)
-):<prf> MUL(m, n1+n2, p1+p2)
+):<prf> MUL(m, n1 + n2, p1 + p2)
 //
 // HX: (m1+m2)*n = m1*n + m2*n
 //
 prfun mul_distribute2{m1,m2:int}{n:int}{p1,p2:int}(
     pf1: MUL(m1, n, p1),
     pf2: MUL(m2, n, p2)
-):<prf> MUL(m1+m2, n, p1+p2)
+):<prf> MUL(m1 + m2, n, p1 + p2)
 //
 (* ****** ****** *)
 
@@ -159,7 +167,7 @@ prfun mul_is_associative{x,y,z:int}{xy,yz:int}{xy_z,x_yz:int}(
 
 (* ****** ****** *)
 //
-praxi div_istot{x,y:int | x >= 0; y > 0}(): DIV(x, y, x/y)
+praxi div_istot{x,y:int | x >= 0; y > 0}(): DIV(x, y, x / y)
 //
 praxi divmod_istot{x,y:int | x >= 0; y > 0}( (*void*)): [q,r:nat | r < y] DIVMOD(x, y, q, r)
 //
@@ -172,24 +180,20 @@ praxi divmod_isfun{x,y:int | x >= 0; y > 0}{q1,q2:int}{r1,r2:int}(
 
 (* ****** ****** *)
 
-praxi divmod_elim{x,y:int | x >= 0; y > 0}{q,r:int}(pf: DIVMOD(
-    x,
-    y,
-    q,
-    r
-)): [qy:nat | 0 <= r; r < y; x == qy+r] MUL(q, y, qy)
+praxi divmod_elim{x,y:int | x >= 0; y > 0}{q,r:int}(
+    pf: DIVMOD(x, y, q, r)
+): [qy:nat | 0 <= r; r < y; x == qy + r] MUL(q, y, qy)
 
-praxi divmod_mul_elim{x,y:int | x >= 0; y > 0}{q,r:int}(pf: DIVMOD(
-    x,
-    y,
-    q,
-    r
-)): [0 <= q; 0 <= r; r < y; q == ndiv_int_int(x,y); x == q*y+r] void
+praxi divmod_mul_elim{x,y:int | x >= 0; y > 0}{q,r:int}(
+    pf: DIVMOD(x, y, q, r)
+): [0 <= q; 0 <= r; r < y; q == ndiv_int_int(x,y); x == q * y + r] void
 // end of [divmod_mul_elim]
 
 (* ****** ****** *)
 //
-dataprop EXP2(int,int) = | EXP2bas(0, 1) | {n:nat}{p:nat} EXP2ind(n+1, 2*p) of EXP2(n, p)
+dataprop EXP2(int,int) =
+    | EXP2bas(0, 1)
+    | {n:nat}{p:nat} EXP2ind(n + 1, 2 * p) of EXP2(n, p)
 // end of [EXP2]
 
 //
@@ -219,7 +223,7 @@ prfun exp2_muladd{n1,n2:nat | n1 <= n2}{p1,p2:int}{p:int}(
     pf1: EXP2(n1, p1),
     pf2: EXP2(n2, p2),
     pf3: MUL(p1, p2, p)
-): EXP2(n1+n2, p) // end of [exp2_muladd]
+): EXP2(n1 + n2, p) // end of [exp2_muladd]
 
 //
 (* ****** ****** *)
@@ -243,12 +247,12 @@ praxi exp_elim_b_2{b:int}{p:int}(pf: EXP(b, 2, p)): MUL(b, b, p)
 praxi exp_muladd{b:int}{n1,n2:int}{p1,p2:int}{p:int}(
     pf1: EXP(b, n1, p1),
     pf2: EXP(b, n2, p2)
-): EXP(b, n1+n2, p1*p2) // end of [exp_muladd]
+): EXP(b, n1 + n2, p1 * p2) // end of [exp_muladd]
 
 praxi exp_expmul{b:int}{n1,n2:int}{bn1:int}{bn1n2:int}(
     pf1: EXP(b, n1, bn1),
     pf2: EXP(bn1, n2, bn1n2)
-): EXP(b, n1*n2, bn1n2) // end of [exp_muladd]
+): EXP(b, n1 * n2, bn1n2) // end of [exp_muladd]
 
 (* ****** ****** *)
 

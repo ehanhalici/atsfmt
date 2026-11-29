@@ -4,9 +4,11 @@ absprop BASE_FUNCTOR_PROP(A:prop,B:prop)
 
 dataprop LIST_PROP(A:prop,int) =
     | LIST_PROP_NIL(A, 0) of ()
-    | {n:nat | n > 0} LIST_PROP_CONS(A, n) of (A, LIST_PROP(A, n-1))
+    | {n:nat | n > 0} LIST_PROP_CONS(A, n) of (A, LIST_PROP(A, n - 1))
 
-dataprop LISTF_PROP(A:prop,B:prop) = | LISTF_PROP_NIL(A, B) of () | LISTF_PROP_CONS(A, B) of (A, B)
+dataprop LISTF_PROP(A:prop,B:prop) =
+    | LISTF_PROP_NIL(A, B) of ()
+    | LISTF_PROP_CONS(A, B) of (A, B)
 
 extern prfun MAP{A:prop}{B:prop}{C:prop}(
     F: B -<prf> C,
@@ -15,7 +17,9 @@ extern prfun MAP{A:prop}{B:prop}{C:prop}(
 
 propdef ALGEBRA(A:prop,B:prop) = BASE_FUNCTOR_PROP(A, B) -<prf> B
 
-extern prfun{A:prop} PROJECT{n:nat}(FUNCTOR_PROP(A, n)): BASE_FUNCTOR_PROP(A, FUNCTOR_PROP(A, n-1))
+extern prfun{A:prop} PROJECT{n:nat}(
+    FUNCTOR_PROP(A, n)
+): BASE_FUNCTOR_PROP(A, FUNCTOR_PROP(A, n - 1))
 
 extern prfn{A:prop}{B:prop} EMPTY_FUNCTOR{n:nat}: BASE_FUNCTOR_PROP(A, FUNCTOR_PROP(A, n))
 

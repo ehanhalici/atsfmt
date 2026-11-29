@@ -55,7 +55,8 @@ and vt0p = vt@ype
 //
 (* ****** ****** *)
 
-datatype TYPE(a:vt@ype) = TYPE(a) of ()
+datatype TYPE(a:vt@ype) =
+    TYPE(a) of ()
 
 (* ****** ****** *)
 //
@@ -98,7 +99,7 @@ praxi praxi_int{i:int}( (*void*)): int(i)
 //
 dataprop MUL_prop(int,int,int) = // MUL_prop
     | {n:int} MULbas(0, n, 0)
-    | {m:nat}{n:int}{p:int} MULind(m+1, n, p+n) of MUL_prop(m, n, p)
+    | {m:nat}{n:int}{p:int} MULind(m + 1, n, p + n) of MUL_prop(m, n, p)
     | {m:pos}{n:int}{p:int} MULneg(~(m), n, ~(p)) of MUL_prop(m, n, p)
 
 //
@@ -117,7 +118,8 @@ propdef MOD(x:int,y:int,r:int) = [q:int] DIVMOD(x, y, q, r)
 //
 (* ****** ****** *)
 
-dataprop EQINT(int,int) = {x:int} EQINT(x, x)
+dataprop EQINT(int,int) =
+    {x:int} EQINT(x, x)
 
 //
 prfun eqint_make{x,y:int | x == y}(): EQINT(x, y)
@@ -132,7 +134,8 @@ praxi praxi_bool{b:bool}( (*void*)): bool(b)
 
 (* ****** ****** *)
 
-dataprop EQADDR(addr,addr) = {x:addr} EQADDR(x, x)
+dataprop EQADDR(addr,addr) =
+    {x:addr} EQADDR(x, x)
 
 //
 prfun eqaddr_make{x,y:addr | x == y}(): EQADDR(x, y)
@@ -142,7 +145,8 @@ prfun eqaddr_make_ptr{x:addr}(x: ptr(x)): [y:addr] EQADDR(x, y)
 //
 (* ****** ****** *)
 
-dataprop EQBOOL(bool,bool) = {x:bool} EQBOOL(x, x)
+dataprop EQBOOL(bool,bool) =
+    {x:bool} EQBOOL(x, x)
 
 //
 prfun eqbool_make{x,y:bool | x == y}(): EQBOOL(x, y)
@@ -152,7 +156,8 @@ prfun eqbool_make_bool{x:bool}(x: bool(x)): [y:bool] EQBOOL(x, y)
 //
 (* ****** ****** *)
 //
-dataprop EQTYPE(vt@ype,vt@ype) = {a:vt@ype} EQTYPE(a, a)
+dataprop EQTYPE(vt@ype,vt@ype) =
+    {a:vt@ype} EQTYPE(a, a)
 
 //
 (* ****** ****** *)
@@ -322,7 +327,10 @@ praxi lemma_stropt_param{n:int}(x: stropt(n)): [n >= ~1] void
 
 (* ****** ****** *)
 //
-dataprop SGN(int,int) = | SGNzero(0, 0) | {i:neg} SGNneg(i, ~1) | {i:pos} SGNpos(i, 1)
+dataprop SGN(int,int) =
+    | SGNzero(0, 0)
+    | {i:neg} SGNneg(i, ~1)
+    | {i:pos} SGNpos(i, 1)
 // end of [SGN] // end of [dataprop]
 
 //
@@ -358,13 +366,17 @@ praxi __vfree_exn(x: exn):<> void // for freeing nullary exception-con
 
 (* ****** ****** *)
 //
-datatype unit = unit of ()
+datatype unit =
+    unit of ()
 
-dataprop unit_p = unit_p of ()
+dataprop unit_p =
+    unit_p of ()
 
-dataview unit_v = unit_v of ()
+dataview unit_v =
+    unit_v of ()
 
-datavtype unit_vt = unit_vt of ()
+datavtype unit_vt =
+    unit_vt of ()
 
 //
 prfun unit_v_elim(pf: unit_v): void
@@ -372,8 +384,8 @@ prfun unit_v_elim(pf: unit_v): void
 //
 (* ****** ****** *)
 //
-abstype boxed_t0ype_type(a:t@ype+) = unit
-absvtype boxed_vt0ype_vtype(a:vt@ype+) = unit
+abstype boxed_t0ype_type(a:t@ype +) = unit
+absvtype boxed_vt0ype_vtype(a:vt@ype +) = unit
 //
 vtypedef boxed(a:vt@ype) = boxed_vt0ype_vtype(a)
 vtypedef boxed_vt(a:vt@ype) = boxed_vt0ype_vtype(a)
@@ -394,7 +406,7 @@ stadef array(a:vt@ype,n:int) = @[a][n]
 //
 viewdef array_v(a:vt@ype,l:addr,n:int) = @[a][n] @ l
 //
-absvtype arrayptr_vt0ype_addr_int_vtype(a:vt0ype+,l:addr,n:int (*size*)) = ptr(l)
+absvtype arrayptr_vt0ype_addr_int_vtype(a:vt0ype +,l:addr,n:int (*size*)) = ptr(l)
 stadef arrayptr = arrayptr_vt0ype_addr_int_vtype
 vtypedef arrayptr(a:vt0p,n:int) = [l:addr] arrayptr(a, l, n)
 //
@@ -409,9 +421,9 @@ typedef arrszref(a:vt0p) = arrszref_vt0ype_type(a)
 //
 datatype
 // t@ype+: covariant
-list_t0ype_int_type(a:t@ype+,int) =
+list_t0ype_int_type(a:t@ype +,int) =
     | list_nil(a, 0) of ()
-    | {n:int | n >= 0} list_cons(a, n+1) of (a, list_t0ype_int_type(a, n))
+    | {n:int | n >= 0} list_cons(a, n + 1) of (a, list_t0ype_int_type(a, n))
 // end of [datatype]
 
 stadef list = list_t0ype_int_type
@@ -430,9 +442,9 @@ typedef listBtwe(a:t0p,m:int,n:int) = [k:int | m <= k; k <= n] list(a, k)
 //
 datavtype
 // vt@ype+: covariant
-list_vt0ype_int_vtype(a:vt@ype+,int) =
+list_vt0ype_int_vtype(a:vt@ype +,int) =
     | list_vt_nil(a, 0) of ()
-    | {n:int | n >= 0} list_vt_cons(a, n+1) of (a, list_vt0ype_int_vtype(a, n))
+    | {n:int | n >= 0} list_vt_cons(a, n + 1) of (a, list_vt0ype_int_vtype(a, n))
 // end of [list_vt0ype_int_vtype]
 
 stadef list_vt = list_vt0ype_int_vtype
@@ -449,7 +461,7 @@ vtypedef listBtwe_vt(a:vt0p,m:int,n:int) = [k:int | m <= k; k <= n] list_vt(a, k
 //
 (* ****** ****** *)
 //
-datatype stream_con(a:t@ype+) =
+datatype stream_con(a:t@ype +) =
     | stream_nil of ( (*void*))
     | stream_cons of (a, stream(a))
       //
@@ -457,7 +469,7 @@ datatype stream_con(a:t@ype+) =
           = lazy(stream_con(a))
 
 //
-datavtype stream_vt_con(a:vt@ype+) =
+datavtype stream_vt_con(a:vt@ype +) =
     | stream_vt_nil of ( (*void*))
     | stream_vt_cons of (a, stream_vt(a))
       //
@@ -469,7 +481,7 @@ datavtype stream_vt_con(a:vt@ype+) =
 //
 datatype
 // t@ype+: covariant
-option_t0ype_bool_type(a:t@ype+,bool) = // option_t0ype_bool_type
+option_t0ype_bool_type(a:t@ype +,bool) = // option_t0ype_bool_type
     | Some(a, true) of (INV(a))
     | None(a, false)
 // end of [datatype]
@@ -480,7 +492,7 @@ typedef Option(a:t0p) = [b:bool] option(a, b)
 //
 datavtype
 // vt@ype+: covariant
-option_vt0ype_bool_vtype(a:vt@ype+,bool) = // option_vt0ype_bool_vtype
+option_vt0ype_bool_vtype(a:vt@ype +,bool) = // option_vt0ype_bool_vtype
     | Some_vt(a, true) of (INV(a))
     | None_vt(a, false)
 // end of [option_vt0ype_bool_vtype]
@@ -504,7 +516,7 @@ praxi opt_clear{a:t0p}{b:bool}(x: !opt(INV(a), b) >> a?):<prf> void
 //
 (* ****** ****** *)
 //
-dataprop or_prop_prop_int_prop(a0:prop+,a1:prop+,int) = // or_prop_prop_int_prop
+dataprop or_prop_prop_int_prop(a0:prop +,a1:prop +,int) = // or_prop_prop_int_prop
     | POR_l(a0, a1, 0) of (INV(a0))
     | POR_r(a0, a1, 1) of (INV(a1))
 
@@ -517,7 +529,7 @@ stadef por = or_prop_prop_int_prop
 stadef vor = or_view_view_int_view
 
 //
-dataprop option_prop_bool_prop(a:prop+,bool) = // option_prop_bool_prop
+dataprop option_prop_bool_prop(a:prop +,bool) = // option_prop_bool_prop
     | Some_p(a, true) of (INV(a))
     | None_p(a, false)
 // end of [option_prop_bool_prop]
@@ -525,7 +537,9 @@ dataprop option_prop_bool_prop(a:prop+,bool) = // option_prop_bool_prop
 stadef option_p = option_prop_bool_prop
 
 //
-dataview option_view_bool_view(a:view+,bool) = | Some_v(a, true) of (INV(a)) | None_v(a, false)
+dataview option_view_bool_view(a:view+,bool) =
+    | Some_v(a, true) of (INV(a))
+    | None_v(a, false)
 // end of [option_view_bool_view]
 
 stadef option_v = option_view_bool_view
@@ -591,10 +605,15 @@ symintr main
 fun main_void_int(
     (*void*)
 ): int = "ext#mainats_void_int"
-fun main_argc_argv_int{n:int | n >= 1}(argc: int n, argv: !argv(n)): int =
-    "ext#mainats_argc_argv_int"
-fun main_argc_argv_envp_int{n:int | n >= 1}(argc: int n, argv: !argv n, envp: ptr): int =
-    "ext#mainats_argc_argv_envp_int"
+fun main_argc_argv_int{n:int | n >= 1}(
+    argc: int n,
+    argv: !argv(n)
+): int = "ext#mainats_argc_argv_int"
+fun main_argc_argv_envp_int{n:int | n >= 1}(
+    argc: int n,
+    argv: !argv n,
+    envp: ptr
+): int = "ext#mainats_argc_argv_envp_int"
 //
 overload main with main_void_int
 overload main with main_argc_argv_int

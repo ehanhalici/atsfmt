@@ -7,16 +7,18 @@ size_t sub_ptr1_ptr1_size(atstype_ptr p1, atstype_ptr p2) {
 }
 %}
 
-extern fn sub_ptr1_ptr1_size{l0,l1:addr | l0 >= l1}(p1: ptr(l0), p2: ptr(l1)):<> size_t(l0-l1) =
-    "ext#"
+extern fn sub_ptr1_ptr1_size{l0,l1:addr | l0 >= l1}(
+    p1: ptr(l0),
+    p2: ptr(l1)
+):<> size_t(l0 - l1) = "ext#"
 
 // bad (?) idea: use rawmemchr + append lol
 extern fn memchr{l:addr | l != null}{m:nat}{n:nat | n <= m}(
     bytes_v(l, m) | ptr(l),
     int,
     size_t(n)
-): [l0:addr | l0 == null || l0 >= l && l0-l <= m] (
-    bytes_v(l, l0-l), bytes_v(l0, l+m-l0) | ptr(l0)
+): [l0:addr | l0 == null || l0 >= l && l0 - l <= m] (
+    bytes_v(l, l0 - l), bytes_v(l0, l + m - l0) | ptr(l0)
 ) = "mac#"
 
 extern fn memchr2{l:addr | l != null}{m:nat}{n:nat | n <= m}(
@@ -41,7 +43,7 @@ fn freadc_{l:addr}{sz:nat | sz > 0}{n:nat | n <= sz}(
 ): size_t(n) = let
     extern castfn as_fileref(x: !FILEptr1):<> FILEref
 
-    var n = $extfcall(size_t(n), "fread", p, sizeof<byte>, bufsize-1, as_fileref(inp))
+    var n = $extfcall(size_t(n), "fread", p, sizeof<byte>, bufsize - 1, as_fileref(inp))
 in
     n
 end
@@ -77,7 +79,7 @@ implement count_buf(pf | ptr, bufsz, st) =
             if ptr_is_null(p2) then let
                 prval () = pf := bytes_v_unsplit(pf0, pf1)
                 var strlines = count_lines(pf | ptr, bufsz)
-                val () = st := in_string(n+strlines)
+                val () = st := in_string(n + strlines)
             in
                 empty_file
             end else let
@@ -92,12 +94,12 @@ implement count_buf(pf | ptr, bufsz, st) =
                         false
                 var bytes_taken = sub_ptr1_ptr1_size(p2, ptr)
                 var strlines = count_lines(pf0 | ptr, bytes_taken)
-                var in_str = strlines+n
-                var bytes_remaining = bufsz-bytes_taken
+                var in_str = strlines + n
+                var bytes_remaining = bufsz - bytes_taken
                 val () = st := regular()
                 var ret_file: file
                 val () = ret_file := count_buf(pf1 | p2, bytes_remaining, st)
-                val () = ret_file.lines := ret_file.lines+strlines
+                val () = ret_file.lines := ret_file.lines + strlines
                 prval () = pf := bytes_v_unsplit(pf0, pf1)
             in
                 ret_file
@@ -122,7 +124,7 @@ implement count_buf(pf | ptr, bufsz, st) =
                             | '\n' => let
                                     prval (pf0, pf1) = bytes_v_split_at(pf | char_ptr_off)
                                     prval () = ptr_eq(pf1 | char_ptr)
-                                    var bytes_remaining = bufsz-char_ptr_off
+                                    var bytes_remaining = bufsz - char_ptr_off
                                     var ret_file: file
                                     val () =
                                         ret_file := count_buf(pf1 | char_ptr, bytes_remaining, st)

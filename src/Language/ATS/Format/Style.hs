@@ -26,6 +26,7 @@ data Style = Style
     , indentWidth        :: Int
     , blankUpper         :: Int
     , blankLower         :: Int
+    , shortItemWidth     :: Int -- ^ bu genişliğe kadar sabitler satıra yan yana dizilir
     , blankGroups        :: Int -- ^ mantıksal bildirim grupları arasında en az
     , colonSpacing       :: ColonSpacing
     , spaceBeforeParams  :: Bool
@@ -61,11 +62,12 @@ defaultStyle = Style
     , indentWidth = 4
     , blankUpper = 1
     , blankLower = 0
+    , shortItemWidth = 10
     , blankGroups = 1
     , colonSpacing = ColonAfter
     , spaceBeforeParams = False
     , spaceBeforeArgs = False
-    , spaceArithmetic = False
+    , spaceArithmetic = True
     , commaStyle = Trailing
     , listFill = False
     , proofBarSameLine = True
@@ -82,7 +84,7 @@ defaultStyle = Style
     , letOnSameLine = True
     , singleLineInEnd = False
     , nestedCase = Block
-    , datatypeOneLine = True
+    , datatypeOneLine = False
     , recordTypeOneLine = False
     , keywordOwnLine = False
     , whereBraceOwnLine = True

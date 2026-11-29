@@ -53,7 +53,7 @@ fun DirWalk(fws: fworkshop, fname: string, fopr: cfun(string, int)): int = let
         end)
 
     implement DivideConquer$conquer$combine<>(_, rs) =
-        (list0_foldleft<int><int>(rs, 0, lam (res, r) => res+r))
+        (list0_foldleft<int><int>(rs, 0, lam (res, r) => res + r))
 
     implement DivideConquerPar$fworkshop<>() = FWORKSHOP_chanlst(fws)
 in
@@ -81,20 +81,19 @@ end
 
 #define NCPU 4
 
-implement main0(argc, argv) =
-    {
-        var fws = $FWS.fworkshop_create_exn()
-        var added = $FWS.fworkshop_add_nworker(fws, NCPU)
-        var root = (if argc >= 2 then argv[1] else "."): string
-        var nfile = DirWalk(
-            fws,
-            root,
-            lam (fname) => let
-                    var nline = wc_line(fname)
-                    val _ = println!(fname, ": ", nline)
-                in
-                    nline
-                end
-        )
-        val () = println!("Total number of lines:\n    ", nfile)
-    }
+implement main0(argc, argv) = {
+    var fws = $FWS.fworkshop_create_exn()
+    var added = $FWS.fworkshop_add_nworker(fws, NCPU)
+    var root = (if argc >= 2 then argv[1] else "."): string
+    var nfile = DirWalk(
+        fws,
+        root,
+        lam (fname) => let
+                var nline = wc_line(fname)
+                val _ = println!(fname, ": ", nline)
+            in
+                nline
+            end
+    )
+    val () = println!("Total number of lines:\n    ", nfile)
+}

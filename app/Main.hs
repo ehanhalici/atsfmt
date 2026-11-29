@@ -22,7 +22,10 @@ import qualified Data.Text                    as T
 import qualified Data.Text.IO                 as TIO
 import           Data.Version                 (showVersion)
 import qualified Diff
-import           GHC.IO.Encoding              (setLocaleEncoding)
+import           GHC.IO.Encoding              (mkTextEncoding,
+                                               setFileSystemEncoding,
+                                               setForeignEncoding,
+                                               setLocaleEncoding)
 import           GHC.IO.Exception             (IOException (ioe_description))
 import           Language.ATS.Format          (FormatError (..), formatATS)
 import           Paths_ats_format             (version)
@@ -139,6 +142,10 @@ data Run = Run
 main :: IO ()
 main = do
     setLocaleEncoding utf8
+    -- dosya adları ve parametreler de: statik derlemede locale verisi bulunmaz
+    names <- mkTextEncoding "UTF-8//ROUNDTRIP"
+    setFileSystemEncoding names
+    setForeignEncoding names
     mapM_ (`hSetEncoding` utf8) [stdin, stdout, stderr]
     argv <- getArgs
     interactive <- hIsTerminalDevice stdin

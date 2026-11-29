@@ -93,6 +93,20 @@ cabal update
 cabal install exe:atsfmt
 ```
 
+### Portable static build (Linux)
+
+```bash
+nix-build static.nix
+```
+
+This writes `result/atsfmt-<version>-<system>.tar.gz`, holding statically linked
+`atsfmt` and `patsopt` and the ATS2 prelude that `patsopt` reads. Unpack it
+anywhere and run `bin/atsfmt`, or link that file into a directory on `PATH`. The
+target machine needs neither Nix nor ATS2; `git` (for `.gitignore`) and
+`clang-format` (if enabled) are still taken from the system. The bundled
+`patsopt` is used even if another one is installed. `patsopt` and the prelude are
+GPL-3.0-or-later (`LICENSE.ats2` in the archive). Built and tried on x86_64.
+
 ## Usage
 
 `atsfmt` behaves like `rustfmt`, and walks directories as `cargo fmt` would.

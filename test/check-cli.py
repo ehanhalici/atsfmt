@@ -232,6 +232,10 @@ def syntax_tests(case):
     case("stdin sözdizimi hatası", {}, [], [], code=1, stdin=BROKEN, err="<stdin>: 6(line=1")
     case("stdin geçerli", {}, [], [], stdin=MESSY, out=["val", "x", "=", "1"])
     case("stdin statik metin", {}, [], [], stdin=STATIC)
+    # patsopt "ş" harfini iki ayrı bayt olarak bildirir; iletisi UTF-8 değildir
+    case("ASCII olmayan tanımlayıcı: derleyicinin iletisi", {"a.dats": "val  şey = 1\n"}, ["a.dats"], [], code=1,
+         err="unsupported char")
+    case("stdin ASCII olmayan tanımlayıcı", {}, [], [], code=1, stdin="val  şey = 1\n", err="unsupported char")
     nothing = {"PATH": "/nonexistent", "PATSHOME": ""}
     case("patsopt yoksa hata, yazılmaz", {"a.dats": MESSY, "b.dats": MESSY}, ["a.dats", "b.dats"], [], code=1,
          environ=nothing, err="needs patsopt")

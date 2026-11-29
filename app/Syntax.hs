@@ -6,7 +6,10 @@ module Syntax ( findCompiler
               , singleMode
               ) where
 
+import           Control.Exception  (bracket)
 import           Data.List          (intercalate, isInfixOf)
+import           GHC.IO.Encoding    (getLocaleEncoding, mkTextEncoding,
+                                     setLocaleEncoding)
 import           System.Directory   (doesFileExist, findExecutable)
 import           System.Environment (lookupEnv)
 import           System.Exit        (ExitCode (..))
@@ -23,6 +26,16 @@ findCompiler = findExecutable "patsopt" >>= \found -> case found of
             exists <- doesFileExist path
             pure (if exists then Just path else Nothing)
         _ -> pure Nothing
+
+-- | @patsopt@'u çalıştırır. Desteklemediği karakterleri bayt bayt yazdığından
+-- iletisi geçerli UTF-8 olmayabilir; geçersiz baytlar U+FFFD olur. Kaynakların
+-- okunması katı kalsın diye kodlama yalnız bu çağrı süresince değişir.
+runCompiler :: FilePath -> [String] -> String -> IO (ExitCode, String, String)
+runCompiler compiler arguments input = do
+    lenient <- mkTextEncoding "UTF-8//TRANSLIT"
+    bracket getLocaleEncoding setLocaleEncoding $ \_ -> do
+        setLocaleEncoding lenient
+        readProcessWithExitCode compiler arguments input
 
 -- | Dosyanın çözümlenebileceği kipler. @.hats@ parçaları hem dinamik hem statik
 -- bağlamda @#include@ edilebilir; türü bilinmeyenler de ikisiyle denenir.
@@ -43,7 +56,7 @@ parseSource compiler name src = go (modes name) Nothing
     where
         go [] problem = pure problem
         go (mode:others) problem = do
-            (code, _, err) <- readProcessWithExitCode compiler ["--depgen", mode, "/dev/stdin"] src
+            (code, _, err) <- runCompiler compiler ["--depgen", mode, "/dev/stdin"] src
             case code of
                 ExitSuccess -> pure Nothing
                 -- birden çok kip denendiyse ilkinin iletisi gösterilir
@@ -76,5 +89,5 @@ parseSource compiler name src = go (modes name) Nothing
 parseFiles :: FilePath -> [FilePath] -> IO Bool
 parseFiles compiler files = do
     let arguments = concat [ [mode, file] | file <- files, mode <- take 1 (modes file) ]
-    (code, _, _) <- readProcessWithExitCode compiler ("--depgen" : arguments) ""
+    (code, _, _) <- runCompiler compiler ("--depgen" : arguments) ""
     pure (code == ExitSuccess)

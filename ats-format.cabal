@@ -1,0 +1,94 @@
+cabal-version: 2.0
+name: ats-format
+version: 0.2.0.25
+license: BSD3
+license-file: LICENSE
+copyright:
+    Copyright (c) 2026 Emrehan Halıcı,
+    Copyright (c) 2017-2018 Vanessa McHale
+maintainer: Emrehan Halıcı
+author: Emrehan Halıcı; originally by Vanessa McHale
+synopsis: A source code formatter for ATS2
+description:
+    A formatter for [ATS](http://www.ats-lang.org/) with a rustfmt-like command
+    line. It only changes whitespace. A fork of ats-format by Vanessa McHale.
+category: Language, ATS, Development
+build-type: Simple
+extra-source-files:
+    man/atsfmt.1
+    examples/anthracite.atsfmt.toml
+    test/golden/*.dats
+    test/golden/*.out
+    test/golden/upstream/LICENSE
+    test/golden/upstream/*.dats
+    test/golden/upstream/*.sats
+    test/golden/upstream/*.out
+    test/golden/upstream/stdlib/*.sats
+    test/golden/upstream/stdlib/*.out
+    test/golden/upstream/stdlib/DATS/*.dats
+    test/golden/upstream/stdlib/DATS/*.out
+extra-doc-files:
+    README.md
+
+flag development
+    description:
+        Enable `-Werror`
+    default: False
+    manual: True
+
+library
+    exposed-modules:
+        Language.ATS.Format
+        Language.ATS.Format.Style
+    other-modules:
+        Language.ATS.Format.Doc
+        Language.ATS.Format.Rules
+        Language.ATS.Format.Token
+        Language.ATS.Format.Tree
+    hs-source-dirs: src
+    default-language: Haskell2010
+    ghc-options: -Wall -O2
+    build-depends:
+        base >=4.11 && <5
+
+    if flag(development)
+        ghc-options: -Werror
+
+executable atsfmt
+    main-is: Main.hs
+    hs-source-dirs: app
+    other-modules:
+        Config
+        Diff
+        Syntax
+        Walk
+        Paths_ats_format
+    autogen-modules:
+        Paths_ats_format
+    default-language: Haskell2010
+    ghc-options: -Wall
+    build-depends:
+        base >=4.11 && <5,
+        ats-format,
+        array,
+        containers,
+        directory,
+        filepath,
+        process,
+        text,
+        toml-parser >=2.0
+
+    if flag(development)
+        ghc-options: -Werror
+
+test-suite format-test
+    type: exitcode-stdio-1.0
+    main-is: Spec.hs
+    hs-source-dirs: test
+    default-language: Haskell2010
+    ghc-options: -Wall
+    build-depends:
+        base >=4.11 && <5,
+        ats-format,
+        directory,
+        hspec

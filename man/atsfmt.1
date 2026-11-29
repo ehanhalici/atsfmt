@@ -1,0 +1,72 @@
+.TH "atsfmt" "1" "" "" ""
+.SH NAME
+atsfmt \- a source code formatter for ATS
+.SH SYNOPSIS
+.B atsfmt
+[options] <file or directory>...
+.br
+.B atsfmt
+[options] < file.dats
+.SH DESCRIPTION
+\fBatsfmt\fR is an opinionated formatter for the ATS2 language.
+It behaves like \fBrustfmt\fR: files are formatted in place, and without files
+standard input is formatted to standard output.
+A directory is searched recursively for \fI.dats\fR, \fI.sats\fR and \fI.hats\fR
+files (see \fBextensions\fR), skipping hidden entries, symbolic links,
+git\-ignored paths and the \fBignore\fR patterns.
+With no arguments in a terminal, help is shown.
+.SH SYNTAX ERRORS
+\fBatsfmt\fR only formats; syntax is checked by the ATS2 compiler.
+Each file is parsed with \fBpatsopt \-\-depgen\fR before it is formatted, and the
+output is parsed again before it is written; a file with a syntax error is left
+untouched.
+\fBpatsopt\fR is searched on \fIPATH\fR, then in \fI$PATSHOME/bin\fR, and
+\fBatsfmt\fR stops if there is none.
+Use \fB\-\-config syntax\-check=false\fR to format without it.
+Parsing is not type checking: some invalid programs are only rejected by
+\fBpatsopt \-tc\fR.
+.SH OPTIONS
+.TP
+\fB\-\-check\fR
+Write nothing; print a diff and exit 1 if formatting is required
+.TP
+\fB\-\-emit\fR \fIfiles|stdout\fR
+What to emit
+.TP
+\fB\-\-backup\fR
+Keep the original of each modified file as \fIfile\fR.bk
+.TP
+\fB\-l\fR, \fB\-\-files\-with\-diff\fR
+Print the names of changed files
+.TP
+\fB\-\-config\fR \fIkey=val,...\fR
+Set options; these override configuration files
+.TP
+\fB\-\-config\-path\fR \fIpath\fR
+Use this configuration file, or search this directory
+.TP
+\fB\-\-print\-config\fR \fIdefault|minimal|current\fR \fIpath\fR
+Dump a configuration
+.TP
+\fB\-\-color\fR \fIalways|never|auto\fR
+Colored diff output
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR; \fB\-q\fR, \fB\-\-quiet\fR
+More or less output
+.TP
+\fB\-h\fR, \fB\-\-help\fR[=\fIconfig\fR]
+Display help
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Display version information
+.SH CONFIGURATION
+\fBatsfmt\fR reads \fI.atsfmt.toml\fR or \fIatsfmt.toml\fR from the directory of
+the file or its parents, then from the home directory and
+\fI~/.config/atsfmt/\fR.
+Run \fBatsfmt \-\-help=config\fR for every key with its possible values.
+.SH COPYRIGHT
+Copyright 2026 Emrehan Halıcı. Copyright 2017\-2018 Vanessa McHale.
+Distributed under the BSD 3\-Clause License.
+.PP
+\fBatsfmt\fR is a fork of ats\-format (https://github.com/vmchale/ats\-format),
+originally written by Vanessa McHale.

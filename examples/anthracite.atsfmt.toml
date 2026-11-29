@@ -1,0 +1,43 @@
+# A style close to the habits of the anthracite project.
+# Usage: copy this file to the project root as .atsfmt.toml,
+# or run: atsfmt --config-path examples/anthracite.atsfmt.toml <file>...
+
+# Line width to aim for
+width = 120
+
+# A build directory that git does not ignore
+# Values: a list of name or path patterns
+ignore = ["build-verify"]
+
+# The project indents by two spaces
+indent = 2
+
+# `fun name(x: t)`
+space-before-params = false
+
+# Commas at the end of broken lines
+# Values: "leading", "trailing"
+comma-style = "trailing"
+
+# A `case` that fits stays on one line
+single-line-case = true
+
+# `= case+ x of`
+case-on-new-line = false
+
+# Arms indented relative to a `case` at the end of a line
+case-arm-indent-after-opener = 2
+
+# `(case+ ...` hugs the parenthesis
+# Values: "block", "compact"
+nested-case-style = "compact"
+
+# `in e end`
+single-line-in-end = true
+
+# `if c then`
+# Values: "leading", "trailing"
+then-position = "trailing"
+
+# A long `if ... else` stays on one line while it fits
+if-one-line-width = 120
